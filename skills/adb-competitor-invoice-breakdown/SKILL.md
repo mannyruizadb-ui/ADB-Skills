@@ -25,7 +25,7 @@ Goal: turn a national vendor's invoice into (1) an exact, footing transcript, (2
 |---|---|---|
 | Rental | item lines | delivered or billed qty × rate |
 | Inventory-based replacement | "Auto Replacement", "ARC", "X% of Inv @ $Y", "Lost Replacement" | assigned inventory × % × replacement value, every cycle |
-| Inventory maintenance | "Inventory Maintenance", "Linen Management" | per piece held in inventory (Alsco example ≈ $0.077/piece/week) |
+| Inventory maintenance | "Inventory Maintenance", "Linen Management" | per piece held in inventory, every cycle |
 | Loss/damage protection | "Loss Protection", "Linen Protection" | % of weekly linen charge (one South Florida vendor: 25%) |
 | Minimum billing | "Min Bill", "Min Inv", asterisked qty, "deficit" | bills at least 50 to 100% of assigned inventory even if fewer soiled pieces return |
 | Lost/damaged at replacement value | "Lost", "Damaged", "Unreturned" | pieces × full replacement value (mats can be $68 to $155) |
@@ -33,7 +33,7 @@ Goal: turn a national vendor's invoice into (1) an exact, footing transcript, (2
 | Flat fees | Service, Energy, Environmental, Admin, Fuel, DEFE, Delivery, Stop minimum | per invoice or per delivery |
 | Garment extras | Prep, Emblem, Make-up, Size change | per garment |
 
-Inventory is typically 3 to 5 times weekly usage (pieces at the customer, on the truck, in the plant). That is why a small % on inventory costs far more than it sounds.
+Assigned inventory is always larger than one week's deliveries (pieces at the customer, on the truck, in the plant). That is why a small % on inventory costs far more than it sounds. Never assume a multiple: get the inventory or par count from the invoice or the prospect.
 
 ## 4. Back out the true cost per delivered piece
 For each item:
@@ -42,18 +42,18 @@ For each item:
 3. Effective rate = (rental + its inventory charges + its share of fees) ÷ pieces actually delivered.
 4. Compare to ADB's all-in rate for the same item (ADB rate + ADB replacement per piece + share of ADB service charge).
 
-Worked example (Alsco 2025 published rates): 200 bar towels delivered at $0.20 = $40.00. Inventory 600. Replacement 3% × 600 × $0.78 = $14.04. Service fee 5% of $54.04 = $2.70. Total $56.74 ÷ 200 = $0.284 per delivered towel, 42% above the quoted $0.20.
+Worked example (illustrative rates, not from any vendor's price list; never present it as a real competitor's pricing): 200 bar towels delivered at $0.20 = $40.00. Inventory 600. Replacement 3% × 600 × $0.78 = $14.04. Service fee 5% of $54.04 (a subtotal that already includes the replacement charge, i.e. a stacked fee) = $2.70. Total $56.74 ÷ 200 = $0.284 per delivered towel, 42% above the quoted $0.20.
 
 Run all of this in Python with Decimal, not mental math.
 
 ## 5. Contract exposure (if Manny has the agreement or the customer knows its terms)
 Pull: start or installation date, term, auto-renewal length, notice window and method (usually certified mail), cancellation formula, buyout of logo mats and custom items.
-Known patterns from public contracts (verify against the actual agreement every time):
-- Cintas: 60-month term on recent forms; cancellation for convenience = weeks of rental by contract age, e.g. 50 weeks in months 1 to 12, 36 in 13 to 18, 23 in 19 to 24, 10 after 24; logo mats bought back at replacement value.
-- Alsco: 2 to 5 year terms, 5-year forms auto-renew without 90 days written notice; early termination about half of the remaining term's charges; damages often based on average weekly charges before termination.
-- Aramark: 36 months, yearly auto-renew with 60 days notice; damages 25% of avg monthly charges × months remaining; 5% yearly increases allowed.
-- ImageFirst: 60 months, 90 days notice; 40% × weeks remaining.
-- Florida's renewal-notice statute (s. 501.165) covers consumers only. For businesses, the contract governs.
+Known patterns from public documents (verified Nov 2026; vendors use several forms, so verify against the actual agreement every time):
+- Cintas: usually 60 months (some forms 36). At least two cancellation forms exist: (a) fixed weeks of rental by contract age, 50 weeks in months 1 to 12, 36 in 13 to 18, 23 in 19 to 24, 10 after 24 (Willoughby-Eastlake Schools, OH, board posting); (b) the greater of 50% of the average weekly invoice × weeks remaining, or buying back all garments and products at replacement value (Kandiyohi County, MN and Warren County R-III Schools, MO postings). Renews for the same term unless notice arrives 90 to 180 days before expiry. Logo mats in service and in inventory are bought at replacement value on termination.
+- Alsco: 60-month forms renew for consecutive 60-month periods unless notice is sent by registered mail at least 90 days before expiry. Early termination = unexpired weeks × 50% of the average weekly charge over the 10 weeks before termination (Alsco v. Fatty's Bar, Idaho Supreme Court, 2020).
+- Vestis (formerly Aramark Uniform Services, spun off 2023): renews for like terms unless certified-mail notice arrives 90 to 180 days before the end; yearly increase of CPI or 5%, whichever is greater; minimum charge of the greater of $25 or 75% of initial charges; termination = the greater of 50% of average weekly charges (prior 3 months) × weeks remaining, or buying back all inventory at replacement value (Richland County, WI, Dec 2024 packet). Term length varies by account.
+- ImageFirst: 60 months, cancel in writing at least 90 days before expiry; early termination = 40% of the agreement value or the current weekly invoice, whichever is greater, × weeks remaining (Atrium Medical Center v. Houston Red / ImageFirst, Tex. App. 2017).
+- Florida's renewal-notice statute (s. 501.165) covers consumers only and expressly excludes service contracts entered into for a business. For businesses, the contract governs.
 Compute: latest notice date, estimated cancellation charge, net first-year savings = annual savings − cancellation charge + ADB signing bonus (only if Manny states one). Say clearly this is not legal advice and the customer should have counsel read the contract.
 
 ## 6. Red flags to report (facts only)
@@ -75,4 +75,4 @@ In chat, internal only:
 - **Questions to ask the prospect**: inventory/par count, last 4 to 8 invoices, signed agreement and amendments, contract end date
 Then offer to build the comparison quote with adb-service-proposal, and hand it the transcribed lines ready for the "competitor" JSON block.
 
-Language rules: never "overcharged," "scam," or "rip-off." State what the invoice shows. Allegations from lawsuits or press (e.g. City of Laurel v. Cintas, the Alsco Aspen counterclaim) are allegations; only mention them if Manny asks, and label them as such.
+Language rules: never "overcharged," "scam," or "rip-off." State what the invoice shows. Only mention lawsuits or press if Manny asks, and describe them accurately: City of Laurel v. Cintas (D. Nev. 3:21-cv-00124) was a class action by public agencies alleging overbilling under piggybacked master agreements; Cintas settled for up to $50M without admitting liability, final approval April 2025. The 2018 Aspen counterclaim against Alsco (alleging raised inventory minimums billed as "**" deficits) is a press-reported allegation with no known outcome.

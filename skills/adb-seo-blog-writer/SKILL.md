@@ -9,7 +9,7 @@ One strong, true, local post beats five generic ones. Google's spam policy treat
 
 ## 1. Business facts (use only these; anything else gets [CONFIRM])
 - America's Dust Busters, Inc. ("The Floor Mat People"), linen program "Star Linen Service". Independently owned, serving South Florida since 1988. Never write "family owned."
-- 222 NE 68th St, Miami, FL 33138 · 305-754-0204 (always write it exactly this way; the checker allows it) · info@americasdustbusters.com (public site email)
+- 222 NE 68th St, Miami, FL 33138 · 305-754-0204 (always write it exactly this way; the checker allows it) · company email mannyruiz.adb@gmail.com (the website footer still shows info@americasdustbusters.com; posts should not print an email at all, the CTA is the phone and /contact-us/)
 - Own laundry plant and delivery fleet in Miami. Serves Miami-Dade, Broward, Palm Beach.
 - Products: floor mats (3x5, 4x6, 3x10, scraper, custom logo), napkins, tablecloths, kitchen towels, bar mops, microfiber towels, aprons, chef coats, butcher coats, sheets, grill pads, dust mops, wet mops, microfiber mops.
 - Offer: first month of service free for new accounts. Easy to work with.

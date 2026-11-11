@@ -21,7 +21,7 @@ Optional:
 
 ## 2. Fixed business rules
 
-- Sender: America's Dust Busters, Inc. · Star Linen Service · 222 NE 68 St., Miami, FL 33138 · 305-754-0204 · amerdust@comcast.net. Prepared by Manny Ruiz, CFO.
+- Sender: America's Dust Busters, Inc. · Star Linen Service · 222 NE 68 St., Miami, FL 33138 · 305-754-0204 · mannyruiz.adb@gmail.com. Prepared by Manny Ruiz, CFO.
 - Say "independently owned," never "family owned."
 - Never claim TRSA or HLAC certification. Never name ADB's suppliers.
 - ADB bills replacement on what it DELIVERS, not on total inventory assigned. That is a real difference from the nationals; state it once on the quote, plainly.

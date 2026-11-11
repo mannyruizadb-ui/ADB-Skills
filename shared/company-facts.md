@@ -12,7 +12,7 @@ needs. When a fact changes, change it here first, then update every skill that u
 - Serving South Florida since 1988
 - Address: 222 NE 68th St, Miami, FL 33138
 - Phone: 305-754-0204
-- Email: **UNRESOLVED**, see Open conflicts
+- Email: mannyruiz.adb@gmail.com (decided Nov 11, 2026; used on quotes and all customer documents)
 - Prepared-by on quotes: Manny Ruiz, CFO
 - Website: americasdustbusters.com
 
@@ -49,9 +49,9 @@ Do not target hotels.
 - Disparage competitors ("overcharged", "rip-off", "scam"). State what their own invoice shows.
 
 ## Open conflicts (decide, then update the skills)
-1. **Public email.** The live site (footer and /contact-us/) shows `info@americasdustbusters.com`.
-   `adb-service-proposal` prints `amerdust@comcast.net` on every quote, an address that appears nowhere
-   on the site. The site's Organization schema also exposes `mannyruiz@americasdustbusters.com`.
+1. **Website email (resolved for skills, open for the site).** Company email is now mannyruiz.adb@gmail.com.
+   The live site still shows `info@americasdustbusters.com` (footer, /contact-us/) and
+   `mannyruiz@americasdustbusters.com` (Organization schema). Update the site or forward those addresses.
 2. **Address format.** The site and SEO skill say "222 NE 68th St"; the proposal PDF prints "222 NE 68 St.".
 3. **Hyphen style.** The SEO skill bans hyphens in blog text ("month to month"); the proposal PDF prints
    "month-to-month". Decide whether the no-dash rule is blog-only or brand-wide.

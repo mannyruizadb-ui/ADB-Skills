@@ -136,7 +136,7 @@ def _build(d, R, logo, path, compact=False):
         c.setFont("Helvetica", 8.5); c.setFillColor(colors.HexColor("#444444"))
         c.drawCentredString(W / 2, top - 0.58 * inch, "America's Dust Busters, Inc.  ·  Star Linen Service")
         c.drawCentredString(W / 2, top - 0.72 * inch, "222 NE 68 St., Miami, FL 33138")
-        c.drawCentredString(W / 2, top - 0.86 * inch, "305-754-0204  ·  amerdust@comcast.net")
+        c.drawCentredString(W / 2, top - 0.86 * inch, "305-754-0204  ·  mannyruiz.adb@gmail.com")
         c.setStrokeColor(RED); c.setLineWidth(2)
         c.line(0.6 * inch, top - HB - 0.12 * inch, W - 0.6 * inch, top - HB - 0.12 * inch)
         c.setFont("Helvetica", 8); c.setFillColor(colors.HexColor("#777777"))

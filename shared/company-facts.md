@@ -49,8 +49,17 @@ Do not target hotels.
 - Disparage competitors ("overcharged", "rip-off", "scam"). State what their own invoice shows.
 
 ## Open conflicts (decide, then update the skills)
-1. **Public email.** `adb-service-proposal` prints `amerdust@comcast.net` on every quote.
-   `adb-seo-blog-writer` says `info@americasdustbusters.com` is the public site email, and its
-   site audit flags a *personal* email exposed in site schema. Pick one for customer-facing documents.
-2. **Hyphen style.** The SEO skill bans all hyphens and dashes in blog text ("month to month").
-   The proposal PDF prints "month-to-month". Decide whether the no-dash rule is blog-only or brand-wide.
+1. **Public email.** The live site (footer and /contact-us/) shows `info@americasdustbusters.com`.
+   `adb-service-proposal` prints `amerdust@comcast.net` on every quote, an address that appears nowhere
+   on the site. The site's Organization schema also exposes `mannyruiz@americasdustbusters.com`.
+2. **Address format.** The site and SEO skill say "222 NE 68th St"; the proposal PDF prints "222 NE 68 St.".
+3. **Hyphen style.** The SEO skill bans hyphens in blog text ("month to month"); the proposal PDF prints
+   "month-to-month". Decide whether the no-dash rule is blog-only or brand-wide.
+4. **Unconfirmed on the live site** (true per Manny, but a pricing post would publish them first):
+   mats from $6.00/mat/week; mat sizes 3x5, 4x6, 3x10; Miami-Dade, Broward, Palm Beach as the stated area.
+5. **Audiences.** The skills target condos, offices and local government; the site's 16 industry pages
+   list massage clinics, country clubs, assisted living, schools, bars and others, never condos.
+6. **Since 1988.** The About page says the business started in a backyard in 1988 and formally opened
+   April 8, 1993. "Since 1988" is defensible; don't imply the plant has run since 1988.
+7. **Tagline.** Skills use "The Floor Mat People"; site schema uses "The Linen People". The site shows both.
+8. **Byline.** The About page names Manny Ruiz (founder) and Manny Ruiz Jr. Confirm which is CFO on quotes and posts.

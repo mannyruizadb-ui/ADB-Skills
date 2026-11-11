@@ -44,10 +44,10 @@ Load the adb-competitor-invoice-breakdown skill if available and follow it. If i
 ## 4. Build the PDF (always PDF, always this engine)
 
 1. Logo: ADB's refreshed vector logo lives on artifact https://claude.ai/artifact/3sHCm927tNoLzHiZRPcyjD as asset 522f974ce1af0a3f173947ceb6576d78. Fetch it with the Artifact tool (action read, url, path = that asset id), then render: `rsvg-convert -w 1200 <svg> -o logo_t.png`. Never crop a logo from a screenshot. Never ask Manny for the logo. Logo goes in BOTH top corners.
-2. Write the engine below to the scratchpad as adb_quote.py (only if not already there). Install reportlab if missing.
+2. Copy `scripts/adb_quote.py` from this skill's folder to the scratchpad (only if not already there). Install reportlab if missing. Never retype or edit the engine; it is tested in the ADB-Skills repo.
 3. Write the input JSON (schema below) and run: `python3 adb_quote.py input.json logo_t.png "ADB Quote <Customer Name>.pdf"`. The file name is ALWAYS exactly `ADB Quote <Customer Name>.pdf` (e.g. `ADB Quote La Frontera.pdf`), with the customer name as Manny says it. Nothing else in the name changes: no dates, versions, underscores or suffixes. A revised quote overwrites the same name.
 4. Read every WARNING line. Each one goes into the internal notes.
-5. Render page 1 (and 2 if present) with `pdftoppm -r 70 -png` and look at it. Page 1 must be exactly one page. Fix overflow before sending.
+5. Render every page with `pdftoppm -r 70 -png` and look at it. Page 1 must be exactly one page. The engine automatically rebuilds in compact mode if page 1 spills; if it still prints `PAGE 1 OVERFLOWS`, shorten `included` or combine lines (ask Manny which), then rebuild.
 6. Send the PDF with SendUserFile. Not a doc, not an artifact, unless Manny asks.
 
 Input JSON schema:
@@ -65,239 +65,26 @@ Input JSON schema:
  "competitor_invoice_date":"Oct 28, 2026",
  "comparison_notes":["Plain one-line facts a manager can verify on their own invoice."]}
 ```
-- Competitor item names must match ADB item names (or set "match") so rows line up.
+- Competitor item names must match ADB item names (or set "match" on the competitor line to the ADB name) so rows line up. An ADB item with no competitor line still gets its own row on page 2; a second competitor line matched to the same ADB item shows "incl. above". Each case prints a WARNING; read it.
 - Use "billed" only when the invoice amount differs from qty × rate.
-- Set competitor "tax" to the exact tax on their invoice if shown; otherwise the engine applies tax_rate.
+- Set competitor "tax" to the exact tax on their invoice if shown (0 if their invoice shows no tax); otherwise the engine applies tax_rate to their side too.
 - Omit "competitor" for a straight quote; the engine drops the savings columns and page 2.
 - Comparison notes: 2 to 4 bullets, each a fact from their invoice, e.g. "Your invoice bills replacement on 600 towels in inventory; ADB bills on the 200 delivered." No adjectives.
+- Optional keys (leave out unless needed): `floor` on an ADB item (minimum rate; a WARNING fires if the quoted rate is below it), `included` (replaces the What's included bullets), `replacement_label`, `doc_title` (default SERVICE QUOTE), `include_comparison_page` (default true), `compact` (force compact rows), `logo_aspect` (normally read from the PNG; don't set it).
 
-Engine (copy exactly):
-```python
-#!/usr/bin/env python3
-"""ADB quote + competitor comparison PDF builder.
-Usage: python3 adb_quote.py input.json logo.png out.pdf
-All money math uses Decimal, rounded half-up to cents per line, then summed.
-"""
-import json, sys
-from decimal import Decimal as D, ROUND_HALF_UP
-from reportlab.lib.pagesizes import letter
-from reportlab.platypus import (BaseDocTemplate, PageTemplate, Frame, NextPageTemplate,
-                                Paragraph, Spacer, Table, TableStyle, KeepTogether, PageBreak)
-from reportlab.lib.styles import ParagraphStyle
-from reportlab.lib import colors
-from reportlab.lib.units import inch
-
-C = lambda x: D(str(x)).quantize(D("0.01"), ROUND_HALF_UP)
-M = lambda x: f"${C(x):,.2f}"
-NAVY = colors.HexColor("#15325C"); RED = colors.HexColor("#C8202E")
-LIGHT = colors.HexColor("#EEF2F7"); GRID = colors.HexColor("#C9D2DE")
-GREEN_TXT = colors.HexColor("#15325C")
-
-def compute(d):
-    tax = D(str(d.get("tax_rate", 0.07)))
-    out = {"tax_rate": tax, "warnings": []}
-    # ADB side
-    adb = []
-    for it in d["adb_items"]:
-        q, r = D(str(it["qty"])), D(str(it["rate"]))
-        adb.append({**it, "amount": C(q * r)})
-    fees = []
-    # Replacement billed on DELIVERED qty: items may carry repl_pct (e.g. 0.02) and repl_rate ($/piece).
-    # Pieces = qty x pct rounded half-up to whole pieces, minimum 0.
-    rp = D(0)
-    for it in adb:
-        if "repl_pct" in it:
-            pcs = (D(str(it["qty"])) * D(str(it["repl_pct"]))).quantize(D("1"), ROUND_HALF_UP)
-            it["repl_pcs"] = int(pcs); it["repl_amt"] = C(pcs * D(str(it.get("repl_rate", 1))))
-            rp += it["repl_amt"]
-    if rp:
-        fees.append({"name": d.get("replacement_label", "Replacement (lost/damaged goods)"), "amount": C(rp)})
-    for f in d.get("adb_fees", []):            # fixed replacement lines, service charge
-        fees.append({**f, "amount": C(f["amount"])})
-    sub = sum(x["amount"] for x in adb) + sum(x["amount"] for x in fees)
-    out.update(adb=adb, adb_fees=fees, adb_sub=sub, adb_tax=C(sub * tax),
-               adb_total=sub + C(sub * tax))
-    # Competitor side (as billed)
-    comp = d.get("competitor")
-    if comp:
-        lines = []
-        for it in comp["items"]:
-            q, r = D(str(it["qty"])), D(str(it["rate"]))
-            calc = C(q * r)
-            billed = C(it.get("billed", calc))
-            if billed != calc:
-                out["warnings"].append(
-                    f"{comp['name']} line '{it['name']}': {q} x ${r} = {M(calc)} but invoice shows {M(billed)} "
-                    f"(diff {M(billed - calc)}). Using the invoice amount; confirm rate is rounded on their invoice.")
-            lines.append({**it, "amount": billed})
-        cfees = [{**f, "amount": C(f["amount"])} for f in comp.get("fees", [])]
-        csub = sum(x["amount"] for x in lines) + sum(x["amount"] for x in cfees)
-        ctax = C(comp["tax"]) if "tax" in comp else C(csub * tax)
-        ctotal = csub + ctax
-        if "invoice_total" in comp and C(comp["invoice_total"]) != ctotal:
-            out["warnings"].append(
-                f"{comp['name']} rebuilt total {M(ctotal)} does not match invoice total {M(comp['invoice_total'])}. "
-                "A line, fee or tax is missing; find it before sending.")
-        out.update(comp=lines, comp_fees=cfees, comp_sub=csub, comp_tax=ctax, comp_total=ctotal,
-                   comp_name=comp["name"])
-        wk = ctotal - out["adb_total"]
-        out.update(save_wk=wk, save_mo=C(wk * 52 / 12), save_yr=C(wk * 52),
-                   save_pct=(wk / ctotal * 100).quantize(D("0.1")) if ctotal else D(0))
-    out.update(adb_mo=C(out["adb_total"] * 52 / 12), adb_yr=C(out["adb_total"] * 52))
-    if comp:
-        out.update(comp_mo=C(out["comp_total"] * 52 / 12), comp_yr=C(out["comp_total"] * 52))
-    # Floor-price check
-    for it in adb:
-        fl = it.get("floor")
-        if fl is not None and D(str(it["rate"])) < D(str(fl)):
-            out["warnings"].append(f"ADB rate for '{it['name']}' ${it['rate']} is below the ${fl} floor.")
-    return out
-
-def build(d, R, logo, path):
-    W, H = letter; LW = 1.15 * inch; LH = LW * d.get("logo_aspect", 0.66)
-    title = d.get("doc_title", "SERVICE QUOTE")
-    def header(c, doc, label=None):
-        c.saveState(); top = H - 0.45 * inch
-        c.drawImage(logo, 0.6 * inch, top - LH, LW, LH, mask="auto")
-        c.drawImage(logo, W - 0.6 * inch - LW, top - LH, LW, LH, mask="auto")
-        c.setFillColor(NAVY); c.setFont("Helvetica-Bold", 20)
-        c.drawCentredString(W / 2, top - 0.36 * inch, label or title)
-        c.setFont("Helvetica", 8.5); c.setFillColor(colors.HexColor("#444444"))
-        c.drawCentredString(W / 2, top - 0.58 * inch, "America's Dust Busters, Inc.  ·  Star Linen Service")
-        c.drawCentredString(W / 2, top - 0.72 * inch, "222 NE 68 St., Miami, FL 33138")
-        c.drawCentredString(W / 2, top - 0.86 * inch, "305-754-0204  ·  amerdust@comcast.net")
-        c.setStrokeColor(RED); c.setLineWidth(2)
-        c.line(0.6 * inch, top - LH - 0.12 * inch, W - 0.6 * inch, top - LH - 0.12 * inch)
-        c.setFont("Helvetica", 8); c.setFillColor(colors.HexColor("#777777"))
-        c.drawCentredString(W / 2, 0.42 * inch,
-            "America's Dust Busters  ·  Independently owned, serving South Florida since 1988  ·  Page %d" % doc.page)
-        c.restoreState()
-    body = ParagraphStyle("b", fontName="Helvetica", fontSize=10, leading=13.5)
-    small = ParagraphStyle("s", parent=body, fontSize=8.5, leading=11, textColor=colors.HexColor("#555555"))
-    h2 = ParagraphStyle("h", fontName="Helvetica-Bold", fontSize=12, textColor=NAVY, spaceBefore=6, spaceAfter=2)
-    cell = ParagraphStyle("c", fontName="Helvetica", fontSize=9.5, leading=12)
-    bul = ParagraphStyle("bl", parent=body, fontSize=9.5, leading=12, leftIndent=12, bulletIndent=2)
-    def ts(extra=(), head=True):
-        s = [("FONT", (0, 0), (-1, -1), "Helvetica", 9.5), ("GRID", (0, 0), (-1, -1), 0.5, GRID),
-             ("VALIGN", (0, 0), (-1, -1), "MIDDLE"), ("TOPPADDING", (0, 0), (-1, -1), 2),
-             ("BOTTOMPADDING", (0, 0), (-1, -1), 2)]
-        if head:
-            s += [("BACKGROUND", (0, 0), (-1, 0), NAVY), ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-                  ("FONT", (0, 0), (-1, 0), "Helvetica-Bold", 9.5)]
-        return TableStyle(s + list(extra))
-    p = d["prospect"]; S = []
-    det = [["Quote no.", d["quote_no"], "Date issued", d["date"]],
-           ["Prepared for", Paragraph("<br/>".join(x for x in [p["name"], p.get("contact", ""), p.get("address", "")] if x), cell),
-            "Valid through", d["valid_through"]],
-           ["Prepared by", "Manny Ruiz, CFO", "Service", d.get("frequency", "Weekly delivery")]]
-    t = Table(det, colWidths=[1.0 * inch, 3.35 * inch, 1.0 * inch, 1.95 * inch])
-    t.setStyle(ts([("BACKGROUND", (0, 0), (0, -1), LIGHT), ("BACKGROUND", (2, 0), (2, -1), LIGHT),
-                   ("FONT", (0, 0), (0, -1), "Helvetica-Bold", 9.5), ("FONT", (2, 0), (2, -1), "Helvetica-Bold", 9.5)], head=False))
-    S.append(t)
-    S.append(Paragraph("Weekly service pricing", h2))
-    rows = [["Item", "Weekly qty", "Unit price", "Weekly total"]]
-    for it in R["adb"]:
-        rows.append([it["name"], f"{it['qty']:,}", f"${D(str(it['rate'])):,.2f}", M(it["amount"])])
-    for f in R["adb_fees"]:
-        rows.append([f["name"], "—", "—", M(f["amount"])])
-    n = len(rows)
-    rows += [["Subtotal", "", "", M(R["adb_sub"])],
-             [f"Sales tax ({R['tax_rate']*100:.0f}%)", "", "", M(R["adb_tax"])],
-             ["Weekly total", "", "", M(R["adb_total"])]]
-    t = Table(rows, colWidths=[3.4 * inch, 1.2 * inch, 1.2 * inch, 1.5 * inch])
-    t.setStyle(ts([("ALIGN", (1, 0), (-1, -1), "RIGHT"), ("FONT", (0, n), (-1, n), "Helvetica-Bold", 9.5),
-                   ("BACKGROUND", (0, n), (-1, n + 1), LIGHT), ("BACKGROUND", (0, n + 2), (-1, n + 2), RED),
-                   ("TEXTCOLOR", (0, n + 2), (-1, n + 2), colors.white), ("FONT", (0, n + 2), (-1, n + 2), "Helvetica-Bold", 10.5)]))
-    S.append(t)
-    if d.get("replacement_note"):
-        S.append(Spacer(1, 2)); S.append(Paragraph(d["replacement_note"], small))
-    blk = [Paragraph("Monthly and annual cost", h2)]
-    if "comp" in R:
-        blk.append(Paragraph(f"Switching to ADB saves <b>{M(R['save_yr'])} a year ({R['save_pct']}%)</b> against current service.", body))
-        rows = [["Period", "Current vendor", "ADB", "Savings"],
-                ["Weekly", M(R["comp_total"]), M(R["adb_total"]), M(R["save_wk"])],
-                ["Monthly (52 wks ÷ 12)", M(R["comp_mo"]), M(R["adb_mo"]), M(R["save_mo"])],
-                ["Annual (52 wks)", M(R["comp_yr"]), M(R["adb_yr"]), M(R["save_yr"])]]
-        cw = [2.5 * inch, 1.6 * inch, 1.6 * inch, 1.6 * inch]
-    else:
-        rows = [["Period", "ADB"], ["Weekly", M(R["adb_total"])],
-                ["Monthly (52 wks ÷ 12)", M(R["adb_mo"])], ["Annual (52 wks)", M(R["adb_yr"])]]
-        cw = [3.65 * inch, 3.65 * inch]
-    t = Table(rows, colWidths=cw); t.setStyle(ts([("ALIGN", (1, 0), (-1, -1), "RIGHT")]))
-    blk += [Spacer(1, 3), t, Spacer(1, 1), Paragraph("All figures include sales tax.", small)]
-    S.append(KeepTogether(blk))
-    inc = d.get("included") or [
-        "First month of service free",
-        "Weekly pickup and delivery by the same driver each week",
-        "Laundered in ADB's own Miami plant, independently owned since 1988",
-        "Par levels set with you and adjusted as volume changes",
-        "Same-day fix for any short delivery; callback within one business day",
-        "Per-unit pricing with no hidden fees; replacement billed on what we deliver",
-        "Flexible terms: month-to-month or a 12 to 60 month agreement"]
-    ic = [Paragraph(x, bul, bulletText="•") for x in inc]
-    if len(ic) % 2: ic.append(Paragraph("", bul))
-    it2 = Table([ic[i:i + 2] for i in range(0, len(ic), 2)], colWidths=[3.65 * inch, 3.65 * inch])
-    it2.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP"), ("LEFTPADDING", (0, 0), (-1, -1), 0),
-                             ("TOPPADDING", (0, 0), (-1, -1), 1), ("BOTTOMPADDING", (0, 0), (-1, -1), 1)]))
-    S.append(KeepTogether([Paragraph("What's included", h2), it2]))
-    acc = [Paragraph("Acceptance", h2), Paragraph("Sign below to accept this quote and we'll schedule your first delivery.", body), Spacer(1, 4)]
-    rows = [["", p["name"], "America's Dust Busters, Inc."], ["Name / Title", "", "Manny Ruiz, CFO"], ["Signature", "", ""], ["Date", "", ""]]
-    t = Table(rows, colWidths=[1.1 * inch, 3.1 * inch, 3.1 * inch], rowHeights=[None, 19, 28, 19])
-    t.setStyle(ts([("BACKGROUND", (0, 1), (0, -1), LIGHT), ("FONT", (0, 1), (0, -1), "Helvetica-Bold", 9.5)]))
-    acc.append(t); S.append(KeepTogether(acc))
-    # Page 2: line-by-line comparison
-    if "comp" in R and d.get("include_comparison_page", True):
-        S.append(NextPageTemplate("comp")); S.append(PageBreak())
-        S.append(Paragraph(f"Line-by-line: {R['comp_name']} invoice vs. ADB", h2))
-        rows = [["Item", "Qty", f"{R['comp_name']} rate", f"{R['comp_name']} amount", "ADB rate", "ADB amount"]]
-        amap = {x["name"]: x for x in R["adb"]}
-        for c in R["comp"]:
-            a = amap.get(c.get("match", c["name"]))
-            rows.append([Paragraph(c["name"], cell), f"{c['qty']:,}", f"${D(str(c['rate'])):,.2f}", M(c["amount"]),
-                         f"${D(str(a['rate'])):,.2f}" if a else "—", M(a["amount"]) if a else "—"])
-        for f in R["comp_fees"]:
-            rows.append([Paragraph(f["name"] + f" ({R['comp_name']})", cell), "", "", M(f["amount"]), "", "—"])
-        for f in R["adb_fees"]:
-            rows.append([Paragraph(f["name"] + " (ADB)", cell), "", "", "—", "", M(f["amount"])])
-        n = len(rows)
-        rows += [["Subtotal", "", "", M(R["comp_sub"]), "", M(R["adb_sub"])],
-                 [f"Sales tax ({R['tax_rate']*100:.0f}%)", "", "", M(R["comp_tax"]), "", M(R["adb_tax"])],
-                 ["Weekly total", "", "", M(R["comp_total"]), "", M(R["adb_total"])]]
-        t = Table(rows, colWidths=[2.45 * inch, 0.6 * inch, 1.0 * inch, 1.15 * inch, 0.9 * inch, 1.2 * inch])
-        t.setStyle(ts([("ALIGN", (1, 0), (-1, -1), "RIGHT"), ("FONT", (0, n), (-1, n), "Helvetica-Bold", 9.5),
-                       ("BACKGROUND", (0, n), (-1, n + 1), LIGHT), ("BACKGROUND", (0, n + 2), (-1, n + 2), NAVY),
-                       ("TEXTCOLOR", (0, n + 2), (-1, n + 2), colors.white), ("FONT", (0, n + 2), (-1, n + 2), "Helvetica-Bold", 10)]))
-        S.append(t)
-        if d.get("comparison_notes"):
-            S.append(Paragraph("How to read this", h2))
-            for x in d["comparison_notes"]:
-                S.append(Paragraph(x, bul, bulletText="•"))
-        S.append(Spacer(1, 4))
-        S.append(Paragraph(f"{R['comp_name']} figures are taken from the invoice you provided"
-                           f"{' dated ' + d['competitor_invoice_date'] if d.get('competitor_invoice_date') else ''}.", small))
-    tm = 0.45 * inch + LH + 0.25 * inch
-    doc = BaseDocTemplate(path, pagesize=letter, leftMargin=0.6 * inch, rightMargin=0.6 * inch,
-                          topMargin=tm, bottomMargin=0.6 * inch,
-                          title=f"{title.title()} - {p['name']}", author="America's Dust Busters, Inc.")
-    fr = lambda: Frame(doc.leftMargin, doc.bottomMargin, doc.width, doc.height, id="f", leftPadding=0, rightPadding=0, topPadding=0, bottomPadding=0)
-    doc.addPageTemplates([PageTemplate("quote", [fr()], onPage=lambda c, dd: header(c, dd)),
-                          PageTemplate("comp", [fr()], onPage=lambda c, dd: header(c, dd, "COST COMPARISON"))])
-    doc.build(S)
-
-if __name__ == "__main__":
-    d = json.load(open(sys.argv[1])); R = compute(d)
-    build(d, R, sys.argv[2], sys.argv[3])
-    print(json.dumps({k: str(v) for k, v in R.items() if k.startswith(("adb_sub", "adb_tax", "adb_total", "comp_sub",
-          "comp_tax", "comp_total", "save", "adb_mo", "adb_yr"))}, indent=1))
-    for w in R["warnings"]: print("WARNING:", w)
-```
+What the engine guarantees (tested in the repo, `tests/adb-service-proposal/`):
+- Every column on both pages foots to its subtotal, tax and total.
+- Unit prices print at full precision ($0.125, never a rounded $0.12 beside a total computed at $0.125); the tax label shows the exact rate (6.5%, 7%).
+- Savings rows are the vendor column minus the ADB column, so they foot to the cent. If ADB is not cheaper, the savings sentence is dropped, the column reads "Difference", and a WARNING fires. Never send that quote without Manny's review.
+- Replacement pieces = delivered qty × % rounded half-up per item (can round to 0). The console prints a `REPLACEMENT (internal):` line per item and warns when rounding moves it 10% or more or to 0. These lines are internal only.
+- Annual figures assume 52 paid weeks and do not subtract the free first month. If Manny wants first-year figures net of the free month, say so in the internal notes; don't change the PDF.
 
 ## 5. Reply format (in chat, after sending the PDF)
 
 One line on what was sent and the weekly total. Then **Internal notes for Manny** (never in the PDF):
 - Weekly / monthly / annual ADB total; savings $ and % if compared
 - Assumptions set (quote no., validity, tax county, service charge, replacement terms)
-- Every engine WARNING, rewritten in plain English
+- Every engine WARNING and REPLACEMENT line, rewritten in plain English
 - Competitor effective cost per delivered piece for the 2 to 3 biggest items, vs ADB's all-in price
 - Red flags: quantities that don't fit the prospect's size, quantities from a verbal estimate rather than a par count or invoice, a contact name missing
 - If a contract is in play: its end date, renewal length, notice window and estimated cancellation charge, if known (see the breakdown skill). Net first-year savings after any cancellation charge and signing bonus.

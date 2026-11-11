@@ -1,0 +1,143 @@
+{
+ "quote_no": "ADB-2026-1111-TC",
+ "date": "November 11, 2026",
+ "valid_through": "December 11, 2026",
+ "prospect": {
+  "name": "Test Cafe",
+  "contact": "Ana Perez, GM",
+  "address": "100 Test St, Miami, FL 33130"
+ },
+ "frequency": "Weekly delivery",
+ "tax_rate": 0.07,
+ "adb_items": [
+  {
+   "name": "Linen item 0",
+   "qty": 100,
+   "rate": 0.5,
+   "repl_pct": 0.02
+  },
+  {
+   "name": "Linen item 1",
+   "qty": 110,
+   "rate": 0.55,
+   "repl_pct": 0.02
+  },
+  {
+   "name": "Linen item 2",
+   "qty": 120,
+   "rate": 0.6,
+   "repl_pct": 0.02
+  },
+  {
+   "name": "Linen item 3",
+   "qty": 130,
+   "rate": 0.65
+  },
+  {
+   "name": "Linen item 4",
+   "qty": 140,
+   "rate": 0.7
+  },
+  {
+   "name": "Linen item 5",
+   "qty": 150,
+   "rate": 0.75
+  },
+  {
+   "name": "Linen item 6",
+   "qty": 160,
+   "rate": 0.8
+  },
+  {
+   "name": "Linen item 7",
+   "qty": 170,
+   "rate": 0.85
+  },
+  {
+   "name": "Linen item 8",
+   "qty": 180,
+   "rate": 0.9
+  },
+  {
+   "name": "Linen item 9",
+   "qty": 190,
+   "rate": 0.95
+  }
+ ],
+ "adb_fees": [
+  {
+   "name": "Service charge",
+   "amount": 15.95
+  }
+ ],
+ "replacement_note": "Replacement is billed on pieces ADB delivers each week, not on total inventory assigned to your account.",
+ "competitor": {
+  "name": "Alsco",
+  "items": [
+   {
+    "name": "Linen item 0",
+    "qty": 100,
+    "rate": 0.7
+   },
+   {
+    "name": "Linen item 1",
+    "qty": 110,
+    "rate": 0.75
+   },
+   {
+    "name": "Linen item 2",
+    "qty": 120,
+    "rate": 0.7999999999999999
+   },
+   {
+    "name": "Linen item 3",
+    "qty": 130,
+    "rate": 0.85
+   },
+   {
+    "name": "Linen item 4",
+    "qty": 140,
+    "rate": 0.8999999999999999
+   },
+   {
+    "name": "Linen item 5",
+    "qty": 150,
+    "rate": 0.95
+   },
+   {
+    "name": "Linen item 6",
+    "qty": 160,
+    "rate": 1.0
+   },
+   {
+    "name": "Linen item 7",
+    "qty": 170,
+    "rate": 1.0499999999999998
+   },
+   {
+    "name": "Linen item 8",
+    "qty": 180,
+    "rate": 1.1
+   },
+   {
+    "name": "Linen item 9",
+    "qty": 190,
+    "rate": 1.15
+   }
+  ],
+  "fees": [
+   {
+    "name": "Inventory maintenance (billed on par)",
+    "amount": 23.4
+   },
+   {
+    "name": "Service charge",
+    "amount": 22.5
+   }
+  ]
+ },
+ "competitor_invoice_date": "Oct 28, 2026",
+ "comparison_notes": [
+  "Your invoice bills inventory maintenance on par, not on delivered pieces."
+ ]
+}

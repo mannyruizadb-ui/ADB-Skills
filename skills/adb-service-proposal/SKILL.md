@@ -68,7 +68,7 @@ ADB does not bill damaged goods separately; they're covered by automatic replace
 - `invoice_no` is required. Dates are YYYY-MM-DD. Unit prices have at most 4 decimals. `tax_rate` is a fraction (0.07). Write numbers as plain decimals.
 - `repl_pct` is a fraction (0.04 = 4%). Replacement pieces = delivered × %, **rounded up** to a whole piece, at `repl_rate` per piece (4.8 aprons → 5).
 - `compare_name` is the plain name used on the comparison; `name` is the sample invoice description.
-- Optional: `inv` on an ADB item (ADB's own par, never the vendor's), `term`, `customer.po`, `first_month_free` (default true), `comparison_notes` (extra one-line facts from their invoice; no adjectives).
+- Optional: `inv` on an ADB item (ADB's own par, never the vendor's), `term`, `customer.po`, `free_months` (default 1; 0 for none), `comparison_notes` (extra one-line facts from their invoice; no adjectives).
 - A full worked example is `tests/adb-service-proposal/fuego.json` in the ADB-Skills repo.
 
 ## 4. Build
@@ -85,7 +85,8 @@ Every document has the ADB logo in both top corners, the title centered below th
 
 - Every column foots: lines → subtotal → tax → total, on both sides, with tax shown as its own line.
 - Comparable vendor total + not-included items = the vendor's printed invoice total, stated on the page.
-- Monthly = weekly × 52 ÷ 12, annual = weekly × 52, savings = vendor column − ADB column. First-year savings counts ADB's free first month.
+- Monthly = weekly × 52 ÷ 12, annual = weekly × 52, savings = vendor column − ADB column. The comparison shows savings per delivery, per month and per year.
+- Free service is its own bold callout under the savings, never mixed into them: "FIRST MONTH FREE: A $X VALUE", where $X = ADB's monthly total × free months, followed by "Plus $Y a year in regular savings."
 - ADB may be higher on single items; only the overall total must be lower. If ADB is not cheaper overall, the headline becomes "Difference" and a WARNING fires: don't send it without Manny's review.
 - All-in cost per delivered piece (breakdown) = the item's price + its inventory maintenance and damaged charges + its share of the service charge and fees (shared by dollars), before tax. The shares add back exactly to the invoice subtotal.
 - The service charge is shown as a % of all other charges on the invoice (e.g. 19.0%).
@@ -100,7 +101,7 @@ Every document has the ADB logo in both top corners, the title centered below th
 ## 7. Reply (in chat, after sending the PDFs)
 
 One line: what was sent and ADB's weekly total. Then **Internal notes for Manny** (never in the PDFs):
-- ADB weekly / monthly / yearly; savings $ and % per week, per year, first year
+- ADB weekly / monthly / yearly; savings $ and % per week, month and year; free-month value
 - The vendor's service charge %, and the 2 or 3 biggest all-in per piece gaps (Manny's talking points if they ask)
 - Every REPLACEMENT line (shows any rounding up) and every WARNING, in plain English
 - Assumptions you made (tax county, service charge, validity, which items were marked not offered)

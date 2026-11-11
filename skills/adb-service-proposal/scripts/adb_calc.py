@@ -171,6 +171,14 @@ def competitor_side(d):
             "dmg_total": sum((x["amount"] for x in lines if x["type"] == "damaged"), D(0))}
 
 
+def free_months(d):
+    """Months of free service for a new account. Default 1; 'first_month_free': false means 0."""
+    n = d.get("free_months", 1 if d.get("first_month_free", True) else 0)
+    if not isinstance(n, int) or not 0 <= n <= 12:
+        raise QuoteError(f"free_months must be a whole number from 0 to 12, got {n!r}.")
+    return n
+
+
 # ---------------------------------------------------------------- comparison
 def compare(d, A, V):
     warnings = []
@@ -237,8 +245,11 @@ def compare(d, A, V):
     s["v_yr"], s["a_yr"] = annual(v_total), annual(A["total"])
     s["save_mo"] = s["v_mo"] - s["a_mo"]
     s["save_yr"] = s["v_yr"] - s["a_yr"]
-    # First year with ADB's first month free: ADB pays 11 of 12 months.
-    s["a_yr1"] = s["a_yr"] - s["a_mo"] if d.get("first_month_free", True) else s["a_yr"]
+    # Free service offer: its value is what those months of ADB service would cost. Shown on its own,
+    # never folded into the regular savings.
+    s["free_months"] = free_months(d)
+    s["free_value"] = s["a_mo"] * s["free_months"]
+    s["a_yr1"] = s["a_yr"] - s["free_value"]
     s["save_yr1"] = s["v_yr"] - s["a_yr1"]
     if s["save_wk"] <= 0:
         warnings.append(f"ADB is NOT cheaper overall: ADB ${A['total']} vs {V['vendor']} ${v_total} per week. "
@@ -285,6 +296,7 @@ def compute(d):
     valid = date + dt.timedelta(days=int(d.get("valid_days", 30)))
     R = {"quote_no": f"ADB Quote {name}", "name": name, "date": date, "valid": valid,
          "A": adb_side(d), "warnings": []}
+    R["free_months"] = free_months(d)
     if valid < dt.date.today():
         R["warnings"].append(f"This quote's valid-through date ({valid}) has already passed. Update 'date' before sending.")
     if d.get("competitor"):

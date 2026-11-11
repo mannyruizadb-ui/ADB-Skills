@@ -36,8 +36,8 @@ def check_math(R):
         if S["save_wk"] != v["total"] - A["total"]: p.append("weekly savings")
         if S["save_mo"] != S["v_mo"] - S["a_mo"] or S["v_mo"] != c.C(v["total"] * 52 / 12): p.append("monthly")
         if S["save_yr"] != S["v_yr"] - S["a_yr"] or S["v_yr"] != c.C(v["total"] * 52): p.append("annual")
-        free = S["a_mo"] if R.get("first_month_free", True) else 0
-        if S["save_yr1"] != S["save_yr"] + free: p.append("first year")
+        if S["free_value"] != S["a_mo"] * R["free_months"]: p.append("free value")
+        if S["save_yr1"] != S["save_yr"] + S["free_value"]: p.append("first year")
         for k, x in V["per"].items():
             share = sum(y["allin"] for y in V["per"].values())
         if abs(share - V["sub"]) > D("0.000001"): p.append(f"all-in shares {share} != vendor subtotal {V['sub']}")
@@ -63,6 +63,8 @@ CASES = [
                                                          d["adb"]["items"][0].update(name="3x5 Mat <Black> & Grey")), "ok"),
     ("long vendor name", lambda d: d["competitor"].update(vendor="Cintas Corporation No. 2 Uniform Rental"), "ok"),
     ("first month free turned off", lambda d: d.update(first_month_free=False), "ok"),
+    ("two free months", lambda d: d.update(free_months=2), "ok"),
+    ("free months not a whole number", lambda d: d.update(free_months=1.5), "error"),
     # must be refused
     ("invoice line mistyped", lambda d: d["competitor"]["lines"][0].update(amount=67.00), "error"),
     ("tax missing", lambda d: d["competitor"].pop("tax"), "error"),
@@ -84,7 +86,7 @@ CASES = [
 for name, fn, want in CASES:
     d = variant(fn)
     try:
-        R = c.compute(d); got = "ok"; R["first_month_free"] = d.get("first_month_free", True)
+        R = c.compute(d); got = "ok"
     except c.QuoteError as e:
         R = None; got = "error"; msg = str(e)
     probs = []
@@ -102,7 +104,9 @@ for name, fn, want in CASES:
             sample = next((v for k, v in texts.items() if "Sample Invoice" in k), "")
             amounts = [D(m) for m in __import__("re").findall(r"^\s*[\d,.]+\s+.+?\s(\d[\d,]*\.\d{4})\s+([\d,]+\.\d\d)\s*$", sample, __import__("re").M) for m in [m[1].replace(",", "")]]
             if sample and sum(amounts) != R["A"]["sub"]: probs.append(f"sample invoice lines add to {sum(amounts)}, subtotal {R['A']['sub']}")
-            if ("First month free" in sample) != d.get("first_month_free", True): probs.append("first month free text wrong")
+            if ("First month free" in sample) != (R["free_months"] == 1): probs.append("first month free text wrong")
+            comp = next((v for k, v in texts.items() if "Comparison" in k), "")
+            if comp and R["free_months"] and f"VALUE" not in comp: probs.append("free month callout missing")
             if "<Black>" in json.dumps(d) and "<Black>" not in sample: probs.append("angle-bracket text dropped")
             for pdf in pathlib.Path(t).glob("*.pdf"):
                 pages = int([l for l in subprocess.run(["pdfinfo", str(pdf)], capture_output=True, text=True).stdout.splitlines()

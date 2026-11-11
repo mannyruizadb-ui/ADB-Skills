@@ -26,7 +26,7 @@ Floor mats (3x5, 4x6, 3x10, scraper, custom logo), napkins, tablecloths, kitchen
 aprons, chef coats, dust mops, wet mops, microfiber mops.
 
 ## Commercial terms
-- First month of service free for new accounts
+- First month of service free for new accounts (quotes show it separately as "a $X value" = one month of ADB's price)
 - Per-unit pricing; mats from $4.50 per mat per week (decided Nov 11, 2026)
 - Service charge: $15.95/week standard
 - Replacement billed on pieces DELIVERED, not on inventory assigned, rounded up to whole pieces. Lost and

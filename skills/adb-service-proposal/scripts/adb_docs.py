@@ -63,6 +63,10 @@ def Q(x):
     return f"{v:,.0f}" if v == v.to_integral_value() else f"{v.normalize():,f}"
 
 
+def free_label(n):
+    return "first month free" if n == 1 else f"first {n} months free"
+
+
 def DATE(s):
     import datetime as _dt
     try:
@@ -193,7 +197,7 @@ def build_sample_invoice(d, R, logo, path):
     A = R["A"]; cu = d["customer"]
     doc = make_doc(path, "SAMPLE DELIVERY INVOICE", R["quote_no"], logo, R, watermark="SAMPLE")
     S = []
-    left = [P(f"<b>{E(R['quote_no'])}</b>"), P(f"Valid through {R['valid']:%B %-d, %Y}"), ] + ([P("<b>First month free</b>")] if d.get("first_month_free", True) else [])
+    left = [P(f"<b>{E(R['quote_no'])}</b>"), P(f"Valid through {R['valid']:%B %-d, %Y}"), ] + ([P(f"<b>{free_label(R['free_months']).capitalize()}</b>")] if R["free_months"] else [])
     right = [P(f"<b>{E(cu['name'])}</b>")] + [P(E(x)) for x in cu.get("address", [])] + [P("DELIVER TO", "small")]
     top = Table([[left, right]], colWidths=[3.6 * inch, 3.8 * inch])
     top.setStyle(TableStyle([("BOX", (1, 0), (1, 0), 0.8, GREY), ("VALIGN", (0, 0), (-1, -1), "TOP"),
@@ -324,12 +328,24 @@ def build_comparison(d, R, logo, path):
                    f"{M(S_['v']['total'])} + {M(S_['ex']['total'])} = {M(V['total'])} {E(ven)} invoice total.", "small"))
     S.append(Spacer(1, 10))
     lab = "You save" if pos else "Difference"
-    yr1 = [("First year*", M(S_["save_yr1"]), GREEN if pos else RED)] if d.get("first_month_free", True) else []
-    S.append(cards([(f"{lab} per month", M(S_["save_mo"]), GREEN if pos else RED),
-                    (f"{lab} per year", M(S_["save_yr"]), GREEN if pos else RED)] + yr1, W))
+    col = GREEN if pos else RED
+    S.append(cards([(f"{lab} per delivery", M(S_["save_wk"]), col),
+                    (f"{lab} per month", M(S_["save_mo"]), col),
+                    (f"{lab} per year", M(S_["save_yr"]), col)], W))
+    n = S_["free_months"]
+    if n:
+        S.append(Spacer(1, 10))
+        big = ParagraphStyle("fm", fontName="Helvetica-Bold", fontSize=17, leading=21, alignment=1, textColor=RED)
+        sub = ParagraphStyle("fs", fontName="Helvetica", fontSize=10.5, leading=14, alignment=1, textColor=INK)
+        inner = [Paragraph(f"{free_label(n).upper()}: A {M(S_['free_value'])} VALUE", big)]
+        if pos:
+            inner.append(Paragraph(f"Plus <b>{M(S_['save_yr'])}</b> a year in regular savings.", sub))
+        box = Table([[inner]], colWidths=[W])
+        box.setStyle(TableStyle([("BOX", (0, 0), (-1, -1), 1.6, RED), ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#FDF3F3")),
+                                 ("TOPPADDING", (0, 0), (-1, -1), 8), ("BOTTOMPADDING", (0, 0), (-1, -1), 8)]))
+        S.append(box)
     S.append(Spacer(1, 6))
-    fy = "*First year includes ADB's free first month. " if yr1 else ""
-    S.append(P(f"{fy}Month = 52 weeks ÷ 12. Same delivered quantities. Valid through {R['valid']:%B %-d, %Y}. " + source_line(d, R), "small"))
+    S.append(P(f"Month = 52 weeks ÷ 12. Same delivered quantities. Valid through {R['valid']:%B %-d, %Y}. " + source_line(d, R), "small"))
     return doc, S
 
 
@@ -374,7 +390,8 @@ def main(argv=None):
     if "S" in R:
         s = R["S"]
         print(f"{R['V']['vendor']} comparable weekly {s['v']['total']} (invoice {R['V']['total']}, not included {s['ex']['total']})")
-        print(f"Savings: week {s['save_wk']} ({s['save_pct']}%)  month {s['save_mo']}  year {s['save_yr']}  first year {s['save_yr1']}")
+        print(f"Savings: week {s['save_wk']} ({s['save_pct']}%)  month {s['save_mo']}  year {s['save_yr']}")
+        print(f"Free service: {s['free_months']} month(s), value {s['free_value']} (ADB monthly {s['a_mo']}); first year incl. free = {s['save_yr1']}")
         print(f"{R['V']['vendor']} service charge = {PCT(R['V']['svc_pct'] * 100, 2)} of other charges")
     for x in R["internal"]: print(x)
     for w in R["warnings"]: print("WARNING:", w)

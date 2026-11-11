@@ -161,7 +161,7 @@ def _build(d, R, logo, path, compact=False):
     det = [["Quote no.", d["quote_no"], "Date issued", d["date"]],
            ["Prepared for", Paragraph("<br/>".join(x for x in [p["name"], p.get("contact", ""), p.get("address", "")] if x), cell),
             "Valid through", d["valid_through"]],
-           ["Prepared by", "Manny Ruiz, CFO", "Service", d.get("frequency", "Weekly delivery")]]
+           ["Prepared by", "Manny Ruiz Jr., CFO", "Service", d.get("frequency", "Weekly delivery")]]
     t = Table(det, colWidths=[1.0 * inch, 3.35 * inch, 1.0 * inch, 1.95 * inch])
     t.setStyle(ts([("BACKGROUND", (0, 0), (0, -1), LIGHT), ("BACKGROUND", (2, 0), (2, -1), LIGHT),
                    ("FONT", (0, 0), (0, -1), "Helvetica-Bold", 9.5), ("FONT", (2, 0), (2, -1), "Helvetica-Bold", 9.5)], head=False))
@@ -214,7 +214,7 @@ def _build(d, R, logo, path, compact=False):
                              ("TOPPADDING", (0, 0), (-1, -1), 1), ("BOTTOMPADDING", (0, 0), (-1, -1), 1)]))
     S.append(KeepTogether([Paragraph("What's included", h2), it2]))
     acc = [Paragraph("Acceptance", h2), Paragraph("Sign below to accept this quote and we'll schedule your first delivery.", body), Spacer(1, 4)]
-    rows = [["", p["name"], "America's Dust Busters, Inc."], ["Name / Title", "", "Manny Ruiz, CFO"], ["Signature", "", ""], ["Date", "", ""]]
+    rows = [["", p["name"], "America's Dust Busters, Inc."], ["Name / Title", "", "Manny Ruiz Jr., CFO"], ["Signature", "", ""], ["Date", "", ""]]
     t = Table(rows, colWidths=[1.1 * inch, 3.1 * inch, 3.1 * inch], rowHeights=[None, 19, 28, 19])
     t.setStyle(ts([("BACKGROUND", (0, 1), (0, -1), LIGHT), ("FONT", (0, 1), (0, -1), "Helvetica-Bold", 9.5)]))
     acc.append(t); S.append(KeepTogether(acc))

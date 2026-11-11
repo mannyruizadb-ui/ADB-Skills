@@ -7,7 +7,6 @@ Claude skills for America's Dust Busters, Inc. / Star Linen Service.
 | `adb-service-proposal` | Builds the standard priced quote PDF, optionally with a line-by-line competitor comparison |
 | `adb-competitor-invoice-breakdown` | Decodes a competitor linen/mat invoice and computes true cost per delivered piece (internal) |
 | `adb-seo-blog-writer` | Researches and writes local SEO blog posts for americasdustbusters.com |
-| `adb-maintenance-log` | Turns mechanic notes into structured maintenance log entries (table + CSV) |
 
 ## Layout
 - `skills/<name>/SKILL.md` — one folder per skill, uploaded as-is

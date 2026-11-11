@@ -8,12 +8,12 @@ description: "Research and write an SEO blog post for americasdustbusters.com ta
 One strong, true, local post beats five generic ones. Google's spam policy treats AI pages generated at scale without added value as scaled content abuse, and its helpful content guidance says trust matters most. Every post must carry at least one thing only ADB knows.
 
 ## 1. Business facts (use only these; anything else gets [CONFIRM])
-- America's Dust Busters, Inc. ("The Floor Mat People"), linen program "Star Linen Service". Independently owned, serving South Florida since 1988. Never write "family owned."
-- 222 NE 68th St, Miami, FL 33138 · 305-754-0204 (always write it exactly this way; the checker allows it) · company email mannyruiz.adb@gmail.com (the website footer still shows info@americasdustbusters.com; posts should not print an email at all, the CTA is the phone and /contact-us/)
+- Two companies, one operation: America's Dust Busters, Inc. ("The Floor Mat People") for floor mats and mops, and Star Linen Service ("The Linen People") for linen. Use the tagline that matches the post's topic. Independently owned, serving South Florida since 1988. Never write "family owned."
+- 222 NE 68th St, Miami, FL 33138 · 305-754-0204 (always write it exactly this way; the checker allows it) · mannyruiz.adb@gmail.com (company email for everything)
 - Own laundry plant and delivery fleet in Miami. Serves Miami-Dade, Broward, Palm Beach.
 - Products: floor mats (3x5, 4x6, 3x10, scraper, custom logo), napkins, tablecloths, kitchen towels, bar mops, microfiber towels, aprons, chef coats, butcher coats, sheets, grill pads, dust mops, wet mops, microfiber mops.
 - Offer: first month of service free for new accounts. Easy to work with.
-- Terms: per-unit pricing, mats from $6.00 per mat per week, handshake, month to month, or 12 to 60 month agreements, replacement rate disclosed plainly, same driver weekly, same day fix for short deliveries, callback within one business day, no hidden fees. Insured and bonded.
+- Terms: per-unit pricing, mats from $4.50 per mat per week, handshake, month to month, or 12 to 60 month agreements, replacement rate disclosed plainly, same driver weekly, same day fix for short deliveries, callback within one business day, no hidden fees. Insured and bonded.
 - Audiences: restaurants, condominium associations (LCAMs), healthcare, grocery, offices, schools, local government. Do NOT target hotels.
 - Never claim TRSA or HLAC certification. Never name, describe or hint at ADB's suppliers. Never name a client without Manny's OK.
 
@@ -85,7 +85,7 @@ python3 scripts/seo_check.py "$FILE"
 
 ## 8. Deliverable
 Create the post as a Claude Doc (Docs type) titled with the H1, unless Manny asks for HTML or a file. Contents, in order:
-1. **SEO brief**: primary keyword, secondary keywords, search intent, slug, SEO title (under 60 characters), meta description (under 155 characters with keyword and CTA), byline (Manny Ruiz, CFO, or whoever Manny names)
+1. **SEO brief**: primary keyword, secondary keywords, search intent, slug, SEO title (under 60 characters), meta description (under 155 characters with keyword and CTA), byline (Manny Ruiz Jr., CFO, or whoever Manny names)
 2. **The post**
 3. **Publishing checklist**: internal links with exact URLs, 1 to 2 real photo suggestions with alt text (ADB's own photos: plant, trucks, mats at a client entrance; never stock images of people), Article schema with author and LocalBusiness reference, every [CONFIRM]/[ADD] placeholder left, and the sources used (URLs)
 

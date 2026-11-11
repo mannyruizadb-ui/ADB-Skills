@@ -4,15 +4,15 @@ Claude skills for America's Dust Busters, Inc. / Star Linen Service.
 
 | Skill | What it does |
 |---|---|
-| `adb-service-proposal` | Builds the standard priced quote PDF, optionally with a line-by-line competitor comparison |
+| `adb-service-proposal` | Builds the quote set: sample delivery invoice, current vendor invoice breakdown, side by side comparison |
 | `adb-competitor-invoice-breakdown` | Decodes a competitor linen/mat invoice and computes true cost per delivered piece (internal) |
 | `adb-seo-blog-writer` | Researches and writes local SEO blog posts for americasdustbusters.com |
 
 ## Layout
 - `skills/<name>/SKILL.md` — one folder per skill, uploaded as-is
 - `shared/company-facts.md` — source of truth for company facts every skill must match
-- `skills/<name>/scripts/` — code bundled with a skill (quote PDF engine, SEO self-check)
-- `tests/adb-service-proposal/run_tests.py` — regression tests: every quote column must foot
+- `skills/<name>/scripts/` — code bundled with a skill (quote document engine + logo, SEO self-check)
+- `tests/adb-service-proposal/run_tests.py` — regression tests: every quote total must foot, bad input must be refused
 - `scripts/validate_skills.py` — checks frontmatter and fact consistency
 - `scripts/package_skills.sh` — validates, then zips each skill into `dist/` for upload at claude.ai > Settings > Capabilities > Skills
 

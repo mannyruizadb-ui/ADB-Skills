@@ -1,92 +1,106 @@
 ---
 name: "adb-service-proposal"
-description: "Build ADB's standard priced quote PDF, with or without a line-by-line comparison against the prospect's current vendor invoice. Use for build a proposal, quote, mock invoice, price this account, or compare us to their invoice."
+description: "Build ADB's quote set as PDFs with the ADB logo: a sample delivery invoice, a breakdown of the prospect's current vendor invoice, and a side by side savings comparison. Use for build a quote, proposal, mock invoice, price this account, break down their invoice, or compare us to their vendor."
 ---
 
-# ADB Service Proposal and Competitor Comparison
+# ADB Quote Set
 
-Every quote ADB sends must look identical (same layout, same sections, same order, same file naming) and the math must be exact. Only the customer, items, quantities and prices change. A pricing error either loses margin for a year or kills trust. Same engine, same layout, every time.
+Every quote produces the same documents, in the same layout, from one input file. Only the customer, items, quantities and prices change. The numbers are computed by the bundled engine, never by hand, and the engine refuses to build anything that would print a wrong number.
 
-## 1. Inputs
+| Document | File name | When |
+|---|---|---|
+| Sample delivery invoice (what they would pay ADB weekly) | `ADB Quote <Customer> - Sample Invoice.pdf` | always |
+| Current vendor invoice breakdown | `ADB Quote <Customer> - <Vendor> Invoice Breakdown.pdf` | when a vendor invoice is provided |
+| Side by side comparison and savings | `ADB Quote <Customer> - Comparison.pdf` | when a vendor invoice is provided |
 
-Required before building (ask in ONE message for whatever is missing, never invent a price):
-- Prospect name (address if known; never guess an address from a listing site without saying so)
-- Each ADB line: item, weekly qty, unit price. Manny sets prices per customer on every quote (they change with the account and the competitor). Use exactly what he gives. Never suggest, default, or comment on a price.
-- Replacement terms per item: either % of delivered qty at $/piece (standard: 2% napkins and towels, 4% aprons, billed at $1.00/piece) or a fixed weekly dollar line Manny names
-- Service charge (ADB standard is $15.95/week; include it unless Manny says otherwise, and say you included it)
+The quote number is always `ADB Quote <Customer>` exactly as Manny names the customer (e.g. `ADB Quote La Monte Grill`). A revised quote overwrites the same files.
 
-Optional:
-- Competitor invoice (photo, PDF, or typed lines). If given, ALSO run the invoice breakdown (section 3) and build the comparison page.
-- Contact name and title, delivery frequency (default weekly), start date, county (for tax)
+## 1. Get the inputs (ask in ONE message for what's missing; never invent a number)
 
-## 2. Fixed business rules
+From Manny:
+- Customer name and delivery address; service day (e.g. Wednesday); frequency (default Weekly)
+- Each ADB line: item name, weekly qty, unit price. **Manny sets every price on every quote.** Use exactly what he gives. Never suggest, default or comment on a price.
+- Replacement per item, if any: % of delivered qty and $ per piece (e.g. towels 4% at $1.25, aprons 4% at $2.95, napkins 2% at $1.00). These also change per quote; ask if not given.
+- Service charge (usually $15.95; confirm)
+- Tax: Miami-Dade and Broward 7%. Any other county: look up the current surtax.
 
-- Sender: America's Dust Busters, Inc. · Star Linen Service · 222 NE 68 St., Miami, FL 33138 · 305-754-0204 · mannyruiz.adb@gmail.com. Prepared by Manny Ruiz Jr., CFO.
-- Say "independently owned," never "family owned."
-- Never claim TRSA or HLAC certification. Never name ADB's suppliers.
-- ADB bills replacement on what it DELIVERS, not on total inventory assigned. That is a real difference from the nationals; state it once on the quote, plainly.
-- Every quote includes ADB's first month of service free (default first bullet under What's included). Drop it only if Manny says so for that customer.
-- Sales tax: Florida 6% + county surtax. Miami-Dade and Broward are 7% total. For Palm Beach or any other county, look up the current surtax before building (do not assume). Linen and mat rental is taxable. ALWAYS show subtotal, tax, and total as separate lines on BOTH sides of a comparison. A comparison whose columns don't foot to the totals looks padded.
-- Monthly = weekly × 52 ÷ 12. Annual = weekly × 52. Never 4 weeks per month.
-- Do not disparage competitors. Facts from their own invoice only. No "overcharged," no "rip-off."
-- Do not expose ADB's internal replacement formula per line on the client document. Show the replacement total as one line; the policy sentence explains it.
-- Default quote number: ADB-YYYY-MMDD-INITIALS of prospect. Valid 30 days. State both as placeholders you set.
+From the vendor invoice (photo or PDF), if provided: every line exactly as printed. Use the most recent invoice the prospect has; the engine warns when it is more than 60 days older than the quote.
 
-## 3. Competitor invoice breakdown (run whenever an invoice is provided)
+## 2. Transcribe the vendor invoice
 
-Load the adb-competitor-invoice-breakdown skill if available and follow it. If it is not available, at minimum:
-1. Transcribe every line exactly as billed: item, qty, rate, amount, plus every fee, surcharge, tax and the invoice total.
-2. Recompute qty × rate for every line. Any mismatch goes in "billed" with the invoice amount and gets flagged.
-3. Rebuild the invoice total. If it does not match, a line is missing. Find it before building anything.
-4. Classify each fee: per-delivery rental, inventory-based (% of Inv, ARC, Inventory Maintenance, Loss Protection, Min Bill), percentage fee (service %, loss protection %), or flat (service, energy, environmental, admin, stop minimum).
-5. Compute the competitor's effective cost per DELIVERED piece by item (internal only).
+Use adb-competitor-invoice-breakdown if loaded for the reading rules. Every printed line becomes one entry with a `type`:
 
-## 4. Build the PDF (always PDF, always this engine)
+| type | invoice lines like | needs |
+|---|---|---|
+| `rental` | each item delivered | `key`, `desc`, `qty` (delivered), `amount`; `code` and `inv` (inventory) if printed |
+| `inventory` | "Invty Maint", "Auto Replacement", "Linen Management", "Lost" | `parent` = the rental key, `qty` if printed, `amount` |
+| `damaged` | "DAMAGED" lines | `parent`, `qty`, `amount` |
+| `service` | "Service Charge", "SVCCHG%" | `amount` |
+| `fee` | energy, fuel, environmental, admin, delivery | `amount` |
 
-1. Logo: ADB's refreshed vector logo lives on artifact https://claude.ai/artifact/3sHCm927tNoLzHiZRPcyjD as asset 522f974ce1af0a3f173947ceb6576d78. Fetch it with the Artifact tool (action read, url, path = that asset id), then render: `rsvg-convert -w 1200 <svg> -o logo_t.png`. Never crop a logo from a screenshot. Never ask Manny for the logo. Logo goes in BOTH top corners.
-2. Copy `scripts/adb_quote.py` from this skill's folder to the scratchpad (only if not already there). Install reportlab if missing. Never retype or edit the engine; it is tested in the ADB-Skills repo.
-3. Write the input JSON (schema below) and run: `python3 adb_quote.py input.json logo_t.png "ADB Quote <Customer Name>.pdf"`. The file name is ALWAYS exactly `ADB Quote <Customer Name>.pdf` (e.g. `ADB Quote La Frontera.pdf`), with the customer name as Manny says it. Nothing else in the name changes: no dates, versions, underscores or suffixes. A revised quote overwrites the same name.
-4. Read every WARNING line. Each one goes into the internal notes.
-5. Render every page with `pdftoppm -r 70 -png` and look at it. Page 1 must be exactly one page. The engine automatically rebuilds in compact mode if page 1 spills; if it still prints `PAGE 1 OVERFLOWS`, shorten `included` or combine lines (ask Manny which), then rebuild.
-6. Send the PDF with SendUserFile. Not a doc, not an artifact, unless Manny asks.
+Also enter `subtotal`, `tax` and `total` exactly as printed. If the lines don't add up to the printed subtotal, or subtotal + tax ≠ total, the engine stops with ERROR. Re-read the image; never change a number to make it fit. If a figure is unreadable, ask Manny.
 
-Input JSON schema:
+Matching: give the ADB item the same `key` as the vendor's rental line. If ADB does not provide an item the vendor bills (e.g. air fresheners), mark that rental line `"adb_offers": false`. It is then shown as "Not included in the ADB proposal" and removed from the comparison, with its share of the service charge and tax, so savings are never counted on a service ADB doesn't provide.
+
+ADB does not bill damaged goods separately; they're covered by automatic replacement. That is why the vendor's inventory maintenance and damaged charges are compared against ADB's replacement line.
+
+## 3. Input file
+
 ```json
-{"quote_no":"ADB-2026-1110-CGSC","date":"November 10, 2026","valid_through":"December 10, 2026",
- "prospect":{"name":"","contact":"Name, Title","address":""},
- "frequency":"Weekly delivery","tax_rate":0.07,
- "adb_items":[{"name":"Napkins","qty":1200,"rate":0.11,"repl_pct":0.02,"repl_rate":1.00},
-              {"name":"Floor mats (3x10)","qty":4,"rate":8.00}],
- "adb_fees":[{"name":"Service charge","amount":15.95}],
- "replacement_note":"Replacement is billed on pieces ADB delivers each week, not on total inventory assigned to your account.",
- "competitor":{"name":"Alsco","invoice_total":616.49,
-   "items":[{"name":"Floor mats (3x10)","qty":4,"rate":15.05,"billed":60.18}],
-   "fees":[{"name":"Inventory maintenance (billed on par)","amount":23.40}]},
- "competitor_invoice_date":"Oct 28, 2026",
- "comparison_notes":["Plain one-line facts a manager can verify on their own invoice."]}
+{"customer": {"name": "La Monte Grill", "address": ["123 Main St", "Miami, FL 33138"], "account": "LAMONTE"},
+ "date": "2026-11-11", "valid_days": 30, "service_day": "Wednesday", "frequency": "Weekly", "tax_rate": 0.07,
+ "adb": {"items": [
+    {"key": "towel", "name": "Towel - Bar - White", "qty": 1000, "rate": 0.25, "repl_pct": 0.04, "repl_rate": 1.25, "compare_name": "White bar towels"},
+    {"key": "mat35", "name": "3x5 Mat - Black", "qty": 12, "rate": 6.00, "compare_name": "3x5 black mats"}],
+   "fees": [{"name": "Service Charge", "amount": 15.95}]},
+ "competitor": {"vendor": "Alsco", "invoice_no": "LMIA988601", "invoice_date": "2025-11-03",
+   "subtotal": 0, "tax": 0, "total": 0,
+   "lines": [
+    {"type": "rental", "key": "towel", "code": "4005-WH", "desc": "Bar Towel, White", "qty": 1000, "inv": 2200, "amount": 345.00},
+    {"type": "inventory", "parent": "towel", "desc": "Bar Towel, White - Invty Maint", "qty": 45, "amount": 72.00},
+    {"type": "damaged", "parent": "towel", "desc": "Bar Towel, White - Damaged", "qty": 24, "amount": 38.40},
+    {"type": "rental", "key": "air", "desc": "Air Freshener Dispenser", "qty": 4, "amount": 14.04, "adb_offers": false},
+    {"type": "service", "code": "SVCCHG%", "desc": "Service Charge", "amount": 260.64}]},
+ "comparison_notes": []}
 ```
-- Competitor item names must match ADB item names (or set "match" on the competitor line to the ADB name) so rows line up. An ADB item with no competitor line still gets its own row on page 2; a second competitor line matched to the same ADB item shows "incl. above". Each case prints a WARNING; read it.
-- Use "billed" only when the invoice amount differs from qty × rate.
-- Set competitor "tax" to the exact tax on their invoice if shown (0 if their invoice shows no tax); otherwise the engine applies tax_rate to their side too.
-- Omit "competitor" for a straight quote; the engine drops the savings columns and page 2.
-- Comparison notes: 2 to 4 bullets, each a fact from their invoice, e.g. "Your invoice bills replacement on 600 towels in inventory; ADB bills on the 200 delivered." No adjectives.
-- Optional keys (leave out unless needed): `floor` on an ADB item (minimum rate; a WARNING fires if the quoted rate is below it), `included` (replaces the What's included bullets), `replacement_label`, `doc_title` (default SERVICE QUOTE), `include_comparison_page` (default true), `compact` (force compact rows), `logo_aspect` (normally read from the PNG; don't set it).
+- `repl_pct` is a fraction (0.04 = 4%). Replacement pieces = delivered × %, **rounded up** to a whole piece, at `repl_rate` per piece (4.8 aprons → 5).
+- `compare_name` is the plain name used on the comparison; `name` is the sample invoice description.
+- Optional: `inv` on an ADB item (ADB's own par, never the vendor's), `term`, `customer.po`, `first_month_free` (default true), `comparison_notes` (extra one-line facts from their invoice; no adjectives).
+- A full worked example is `tests/adb-service-proposal/fuego.json` in the ADB-Skills repo.
 
-What the engine guarantees (tested in the repo, `tests/adb-service-proposal/`):
-- Every column on both pages foots to its subtotal, tax and total.
-- Unit prices print at full precision ($0.125, never a rounded $0.12 beside a total computed at $0.125); the tax label shows the exact rate (6.5%, 7%).
-- Savings rows are the vendor column minus the ADB column, so they foot to the cent. If ADB is not cheaper, the savings sentence is dropped, the column reads "Difference", and a WARNING fires. Never send that quote without Manny's review.
-- Replacement pieces = delivered qty × % rounded half-up per item (can round to 0). The console prints a `REPLACEMENT (internal):` line per item and warns when rounding moves it 10% or more or to 0. These lines are internal only.
-- Annual figures assume 52 paid weeks and do not subtract the free first month. If Manny wants first-year figures net of the free month, say so in the internal notes; don't change the PDF.
+## 4. Build
 
-## 5. Reply format (in chat, after sending the PDF)
+1. Copy this skill's `scripts/` folder (adb_calc.py, adb_docs.py, adb-logo-header.png) to the scratchpad. Never retype or edit the engine. Install reportlab if missing.
+2. Write the input JSON and run: `python3 scripts/adb_docs.py input.json <out_dir>`
+3. If it prints `ERROR:`, fix the input as the message says (usually a transcription problem) and run again. Never work around it.
+4. Render every page with `pdftoppm -r 70 -png` and look at each one. Sample invoice: 1 page. Breakdown and comparison: at most 2.
+5. Send the PDFs with SendUserFile.
 
-One line on what was sent and the weekly total. Then **Internal notes for Manny** (never in the PDF):
-- Weekly / monthly / annual ADB total; savings $ and % if compared
-- Assumptions set (quote no., validity, tax county, service charge, replacement terms)
-- Every engine WARNING and REPLACEMENT line, rewritten in plain English
-- Competitor effective cost per delivered piece for the 2 to 3 biggest items, vs ADB's all-in price
-- Red flags: quantities that don't fit the prospect's size, quantities from a verbal estimate rather than a par count or invoice, a contact name missing
-- If a contract is in play: its end date, renewal length, notice window and estimated cancellation charge, if known (see the breakdown skill). Net first-year savings after any cancellation charge and signing bonus.
+Every document has the ADB logo in both top corners, the title centered below them, ADB's contact lines, and the footer with both companies, the quote number, "Prepared by Manny Ruiz Jr., CFO" and page X of Y. That's built in; don't change it.
+
+## 5. What the engine guarantees (don't re-check by hand; do read its output)
+
+- Every column foots: lines → subtotal → tax → total, on both sides, with tax shown as its own line.
+- Comparable vendor total + not-included items = the vendor's printed invoice total, stated on the page.
+- Monthly = weekly × 52 ÷ 12, annual = weekly × 52, savings = vendor column − ADB column. First-year savings counts ADB's free first month.
+- ADB may be higher on single items; only the overall total must be lower. If ADB is not cheaper overall, the headline becomes "Difference" and a WARNING fires: don't send it without Manny's review.
+- All-in cost per delivered piece = the item's price + its inventory maintenance and damaged charges + its share of the service charge and fees (shared by dollars), before tax. The shares add back exactly to the invoice subtotal.
+- The service charge is shown as a % of all other charges on the invoice (e.g. 19.0%).
+
+## 6. Wording rules (built into the documents; keep them in anything you add)
+
+- The sample invoice says it is a sample for the proposal and not a bill, with a SAMPLE watermark and an acceptance line. Never remove those.
+- State facts from their invoice only. Never "overcharged", "hidden", "true price", "rip-off", "unnecessary", or "better value". The vendor is shown in neutral grey.
+- The breakdown and comparison say the vendor's figures come from the invoice the customer provided, and that ADB is not affiliated with the vendor.
+- Say "independently owned", never "family owned". Never claim TRSA or HLAC certification. Never name ADB's suppliers.
+
+## 7. Reply (in chat, after sending the PDFs)
+
+One line: what was sent and ADB's weekly total. Then **Internal notes for Manny** (never in the PDFs):
+- ADB weekly / monthly / yearly; savings $ and % per week, per year, first year
+- The vendor's service charge %, and the 2 or 3 biggest all-in per piece gaps
+- Every REPLACEMENT line (shows any rounding up) and every WARNING, in plain English
+- Assumptions you made (tax county, service charge, validity, which items were marked not offered)
+- Anything that looked off on their invoice (quantities that don't fit the business, an old invoice, rate changes between invoices)
 
 Keep it short. No recap of steps.

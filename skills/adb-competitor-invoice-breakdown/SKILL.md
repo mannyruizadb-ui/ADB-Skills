@@ -7,7 +7,7 @@ description: "Decode a prospect's current linen or mat invoice or contract (Alsc
 
 Use when Manny shares a competitor invoice, says "break down this invoice" or "what are they paying," or before any comparison quote.
 
-Goal: turn a national vendor's invoice into (1) an exact, footing transcript, (2) the true cost per piece the customer actually receives, and (3) the facts Manny can say out loud and defend. Everything here is internal analysis; the client-facing output is the comparison page built by adb-service-proposal.
+Goal: turn a national vendor's invoice into (1) an exact, footing transcript, (2) the all-in cost per piece the customer actually receives, and (3) the facts Manny can say out loud and defend. Everything here is internal analysis; the client-facing breakdown and comparison PDFs are built by adb-service-proposal from the same transcript.
 
 ## 1. Transcribe exactly
 - Read the invoice image or PDF. Capture: vendor, invoice date, account/route number, service frequency, every line (item code, description, qty, rate, amount), every fee or surcharge, tax, total.
@@ -69,10 +69,10 @@ Compute: latest notice date, estimated cancellation charge, net first-year savin
 In chat, internal only:
 - **Transcript table** with a ✓ or the difference on each line, and the rebuilt total vs printed total
 - **Charge map**: each fee, its type, its basis, weekly $ and annual $
-- **True cost per delivered piece** for each item vs ADB's all-in price
+- **All-in cost per delivered piece** for each item vs ADB's all-in price, and the service charge as a % of all other charges
 - **Contract exposure** (if available)
 - **What Manny can say**: 2 to 4 one-line facts the prospect can verify on their own invoice
 - **Questions to ask the prospect**: inventory/par count, last 4 to 8 invoices, signed agreement and amendments, contract end date
-Then offer to build the comparison quote with adb-service-proposal, and hand it the transcribed lines ready for the "competitor" JSON block.
+Then offer to build the quote set with adb-service-proposal, and hand it the transcribed lines already typed for its "competitor" block (rental / inventory / damaged / service / fee, with parent keys).
 
-Language rules: never "overcharged," "scam," or "rip-off." State what the invoice shows. Only mention lawsuits or press if Manny asks, and describe them accurately: City of Laurel v. Cintas (D. Nev. 3:21-cv-00124) was a class action by public agencies alleging overbilling under piggybacked master agreements; Cintas settled for up to $50M without admitting liability, final approval April 2025. The 2018 Aspen counterclaim against Alsco (alleging raised inventory minimums billed as "**" deficits) is a press-reported allegation with no known outcome.
+Language rules: never "overcharged," "scam," "rip-off," "hidden," or "true price." State what the invoice shows. Only mention lawsuits or press if Manny asks, and describe them accurately: City of Laurel v. Cintas (D. Nev. 3:21-cv-00124) was a class action by public agencies alleging overbilling under piggybacked master agreements; Cintas settled for up to $50M without admitting liability, final approval April 2025. The 2018 Aspen counterclaim against Alsco (alleging raised inventory minimums billed as "**" deficits) is a press-reported allegation with no known outcome.

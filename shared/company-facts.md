@@ -29,8 +29,9 @@ aprons, chef coats, dust mops, wet mops, microfiber mops.
 - First month of service free for new accounts
 - Per-unit pricing; mats from $4.50 per mat per week (decided Nov 11, 2026)
 - Service charge: $15.95/week standard
-- Replacement billed on pieces DELIVERED, not on inventory assigned. Standard: 2% napkins and towels,
-  4% aprons, at $1.00/piece
+- Replacement billed on pieces DELIVERED, not on inventory assigned, rounded up to whole pieces. Lost and
+  damaged goods are covered by replacement; no separate damage charge. % and $/piece are set by Manny per
+  quote (example: towels 4% at $1.25, aprons 4% at $2.95, napkins 2% at $1.00)
 - Terms: handshake, month to month, or 12 to 60 month agreements
 - Same driver weekly; same-day fix for short deliveries; callback within one business day; no hidden fees
 - Insured and bonded
@@ -39,6 +40,11 @@ aprons, chef coats, dust mops, wet mops, microfiber mops.
 ## Audiences (the skills' list is the target list; the website's industry pages should be brought in line)
 Restaurants, condominium associations (LCAMs), healthcare, grocery, offices, schools, local government.
 Do not target hotels.
+
+## Documents
+- Every file ADB produces has the logo (`shared/brand/adb-logo-header.png`) in both top corners with the title
+  centered below them.
+- Quote numbers: `ADB Quote <Customer>` (e.g. ADB Quote La Monte Grill).
 
 ## Never
 - Claim TRSA or HLAC certification
@@ -49,7 +55,5 @@ Do not target hotels.
 ## Open items
 1. **Website still shows other emails.** Footer and /contact-us/ show info@americasdustbusters.com; the
    Organization schema shows mannyruiz@americasdustbusters.com. Update the site to mannyruiz.adb@gmail.com.
-2. **Address format.** Site and SEO skill: "222 NE 68th St"; quote PDF: "222 NE 68 St.". Settle with the new quote templates.
-3. **Hyphen style.** Blog bans hyphens; quote PDF prints "month-to-month". Settle with the new quote templates.
-4. **Not yet on the website:** mats from $4.50, mat sizes 3x5/4x6/3x10, three-county service area.
-5. **Since 1988.** Business started 1988, formally opened April 8, 1993. Don't imply the plant has run since 1988.
+2. **Not yet on the website:** mats from $4.50, mat sizes 3x5/4x6/3x10, three-county service area.
+3. **Since 1988.** Business started 1988, formally opened April 8, 1993. Don't imply the plant has run since 1988.

@@ -5,7 +5,7 @@ description: "Build ADB's quote set as PDFs with the ADB logo: a sample delivery
 
 # ADB Quote Set
 
-Every quote produces the same documents, in the same layout, from one input file. Only the customer, items, quantities and prices change. The numbers are computed by the bundled engine, never by hand, and the engine refuses to build anything that would print a wrong number.
+Every quote produces the same one-page documents, in the same layout, from one input file. Keep them simple: prices first. More detail (per-item cost breakdowns, invoice line copies) only when the customer asks. Only the customer, items, quantities and prices change. The numbers are computed by the bundled engine, never by hand, and the engine refuses to build anything that would print a wrong number.
 
 | Document | File name | When |
 |---|---|---|
@@ -73,10 +73,10 @@ ADB does not bill damaged goods separately; they're covered by automatic replace
 1. Copy this skill's `scripts/` folder (adb_calc.py, adb_docs.py, adb-logo-header.png) to the scratchpad. Never retype or edit the engine. Install reportlab if missing.
 2. Write the input JSON and run: `python3 scripts/adb_docs.py input.json <out_dir>`
 3. If it prints `ERROR:`, fix the input as the message says (usually a transcription problem) and run again. Never work around it.
-4. Render every page with `pdftoppm -r 70 -png` and look at each one. Sample invoice: 1 page. Breakdown and comparison: at most 2.
+4. Render each PDF with `pdftoppm -r 70 -png` and look at it. Every document must be exactly one page; the engine shrinks the tables automatically and warns if it still can't fit. If it warns, ask Manny which lines to combine.
 5. Send the PDFs with SendUserFile.
 
-Every document has the ADB logo in both top corners, the title centered below them, ADB's contact lines, and the footer with both companies, the quote number, "Prepared by Manny Ruiz Jr., CFO" and page X of Y. That's built in; don't change it.
+Every document has the ADB logo in both top corners, the title centered below them, ADB's contact lines, the customer and quote number under the title, and a one-line footer with both companies and Manny Ruiz Jr., CFO. That's built in; don't change it.
 
 ## 5. What the engine guarantees (don't re-check by hand; do read its output)
 
@@ -84,21 +84,21 @@ Every document has the ADB logo in both top corners, the title centered below th
 - Comparable vendor total + not-included items = the vendor's printed invoice total, stated on the page.
 - Monthly = weekly × 52 ÷ 12, annual = weekly × 52, savings = vendor column − ADB column. First-year savings counts ADB's free first month.
 - ADB may be higher on single items; only the overall total must be lower. If ADB is not cheaper overall, the headline becomes "Difference" and a WARNING fires: don't send it without Manny's review.
-- All-in cost per delivered piece = the item's price + its inventory maintenance and damaged charges + its share of the service charge and fees (shared by dollars), before tax. The shares add back exactly to the invoice subtotal.
+- All-in cost per delivered piece (breakdown) = the item's price + its inventory maintenance and damaged charges + its share of the service charge and fees (shared by dollars), before tax. The shares add back exactly to the invoice subtotal.
 - The service charge is shown as a % of all other charges on the invoice (e.g. 19.0%).
 
 ## 6. Wording rules (built into the documents; keep them in anything you add)
 
 - The sample invoice says it is a sample for the proposal and not a bill, with a SAMPLE watermark and an acceptance line. Never remove those.
 - State facts from their invoice only. Never "overcharged", "hidden", "true price", "rip-off", "unnecessary", or "better value". The vendor is shown in neutral grey.
-- The breakdown and comparison say the vendor's figures come from the invoice the customer provided, and that ADB is not affiliated with the vendor.
+- The breakdown and comparison end with one line saying the vendor's figures come from the invoice the customer provided and that ADB is not affiliated with the vendor. Don't add other text to the documents.
 - Say "independently owned", never "family owned". Never claim TRSA or HLAC certification. Never name ADB's suppliers.
 
 ## 7. Reply (in chat, after sending the PDFs)
 
 One line: what was sent and ADB's weekly total. Then **Internal notes for Manny** (never in the PDFs):
 - ADB weekly / monthly / yearly; savings $ and % per week, per year, first year
-- The vendor's service charge %, and the 2 or 3 biggest all-in per piece gaps
+- The vendor's service charge %, and the 2 or 3 biggest all-in per piece gaps (Manny's talking points if they ask)
 - Every REPLACEMENT line (shows any rounding up) and every WARNING, in plain English
 - Assumptions you made (tax county, service charge, validity, which items were marked not offered)
 - Anything that looked off on their invoice (quantities that don't fit the business, an old invoice, rate changes between invoices)

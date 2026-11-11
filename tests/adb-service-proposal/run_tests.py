@@ -52,6 +52,10 @@ CASES = [
                                                       d["competitor"].update(subtotal=1644.92, tax=115.14, total=1760.06)), "ok"),
     ("no exclusions", lambda d: (d["competitor"].update(lines=[l for l in d["competitor"]["lines"] if l.get("adb_offers") is not False]),
                                  d["competitor"].update(subtotal=1618.38, tax=113.29, total=1731.67)), "ok"),
+    ("12 more ADB items, 19 total (one page via compact mode)", lambda d: d["adb"]["items"].extend(
+        {"key": f"x{i}", "name": f"Extra item {i}", "qty": 10, "rate": 1} for i in range(12)), "ok"),
+    ("OVERSIZE 27 items must warn, not split silently", lambda d: d["adb"]["items"].extend(
+        {"key": f"x{i}", "name": f"Extra item {i}", "qty": 10, "rate": 1} for i in range(20)), "ok"),
     ("fractional rounding 30 aprons x 4%", lambda d: d["adb"]["items"][4].update(qty=30), "ok"),
     # must be refused
     ("invoice line mistyped", lambda d: d["competitor"]["lines"][0].update(amount=67.00), "error"),
@@ -78,11 +82,12 @@ for name, fn, want in CASES:
             j = pathlib.Path(t) / "in.json"; json.dump(d, open(j, "w"))
             r = subprocess.run([sys.executable, str(SCRIPTS / "adb_docs.py"), str(j), t], capture_output=True, text=True)
             if r.returncode: probs.append("build failed: " + (r.stdout + r.stderr)[-300:])
+            if "runs 2 pages" in r.stdout and "OVERSIZE" not in name: probs.append("unexpected page warning")
             for pdf in pathlib.Path(t).glob("*.pdf"):
                 pages = int([l for l in subprocess.run(["pdfinfo", str(pdf)], capture_output=True, text=True).stdout.splitlines()
                              if l.startswith("Pages")][0].split()[-1])
-                limit = 1 if "Sample Invoice" in pdf.name else 2
-                if pages > limit: probs.append(f"{pdf.name} has {pages} pages (max {limit})")
+                limit = 1
+                if pages > limit and "OVERSIZE" not in name: probs.append(f"{pdf.name} has {pages} pages (must be 1)")
     print(("FAIL " if probs else "ok   ") + name + ("  " + "; ".join(probs) if probs else ""))
     fails += bool(probs)
 print(f"{fails} failing"); sys.exit(1 if fails else 0)

@@ -12,7 +12,9 @@ Every number printed comes from adb_calc.compute(). If the input would produce a
 document (competitor invoice doesn't foot, unmatched item, etc.) it prints ERROR and builds nothing.
 """
 import json, os, sys, argparse
-from decimal import Decimal as D
+from decimal import Decimal as D, ROUND_HALF_UP
+from xml.sax.saxutils import escape as E
+import re as _re
 from reportlab.lib.pagesizes import letter
 from reportlab.lib import colors
 from reportlab.lib.units import inch
@@ -70,7 +72,7 @@ def DATE(s):
 
 
 def PCT(x, places=1):
-    return f"{D(str(x)).quantize(D(10) ** -places):f}%"
+    return f"{D(str(x)).quantize(D(10) ** -places, ROUND_HALF_UP):f}%"
 
 
 # ------------------------------------------------------------------ page frame
@@ -166,7 +168,10 @@ def table(rows, widths, extra=(), head_bg=NAVY, head_fg=colors.white, fs=None):
 
 def cards(items, width):
     """items: [(label, value, color)] -> boxed headline cards."""
-    cells = [[Paragraph(f'<font size="8" color="{c.hexval().replace("0x", "#")}"><b>{l.upper()}</b></font><br/>'
+    from reportlab.pdfbase.pdfmetrics import stringWidth
+    w = width / len(items)
+    fit = lambda t: max(5.5, min(8.0, 8.0 * (w - 10) / max(1, stringWidth(t, "Helvetica-Bold", 8))))
+    cells = [[Paragraph(f'<font size="{fit(l.upper()):.1f}" color="{c.hexval().replace("0x", "#")}"><b>{E(l.upper())}</b></font><br/>'
                         f'<font size="17" color="{c.hexval().replace("0x", "#")}"><b>{v}</b></font>',
                         ParagraphStyle("k", alignment=1, leading=20)) for l, v, c in items]]
     w = width / len(items)
@@ -186,16 +191,16 @@ def tbl_neg(rows, col, first=1):
 # ------------------------------------------------------------- B: sample invoice
 def build_sample_invoice(d, R, logo, path):
     A = R["A"]; cu = d["customer"]
-    doc = make_doc(path, "SAMPLE DELIVERY INVOICE", f"{cu['name']}  ·  {R['quote_no']}", logo, R, watermark="SAMPLE")
+    doc = make_doc(path, "SAMPLE DELIVERY INVOICE", R["quote_no"], logo, R, watermark="SAMPLE")
     S = []
-    left = [P(f"<b>{R['quote_no']}</b>"), P(f"Valid through {R['valid']:%B %-d, %Y}"), P("<b>First month free</b>")]
-    right = [P(f"<b>{cu['name']}</b>")] + [P(x) for x in cu.get("address", [])] + [P("DELIVER TO", "small")]
+    left = [P(f"<b>{E(R['quote_no'])}</b>"), P(f"Valid through {R['valid']:%B %-d, %Y}"), ] + ([P("<b>First month free</b>")] if d.get("first_month_free", True) else [])
+    right = [P(f"<b>{E(cu['name'])}</b>")] + [P(E(x)) for x in cu.get("address", [])] + [P("DELIVER TO", "small")]
     top = Table([[left, right]], colWidths=[3.6 * inch, 3.8 * inch])
     top.setStyle(TableStyle([("BOX", (1, 0), (1, 0), 0.8, GREY), ("VALIGN", (0, 0), (-1, -1), "TOP"),
                              ("LEFTPADDING", (0, 0), (0, 0), 0), ("LEFTPADDING", (1, 0), (1, 0), 8)]))
     S += [top, Spacer(1, 8)]
     info = [["Sample Date", "Quote", "Day", "Service Days", "PO Number", "Seq", "Term", "Account", "Route"],
-            [f"{R['date']:%m/%d/%Y}", P(R["quote_no"]), d.get("service_day", ""), d.get("frequency", "Weekly"),
+            [f"{R['date']:%m/%d/%Y}", P(E(R["quote_no"])), d.get("service_day", ""), d.get("frequency", "Weekly"),
              cu.get("po", ""), "", d.get("term", ""), cu.get("account", ""), ""]]
     t = Table(info, colWidths=[x * inch for x in [0.85, 1.45, 0.8, 0.9, 0.85, 0.4, 0.5, 0.85, 0.8]])
     t.setStyle(TableStyle([("GRID", (0, 0), (-1, -1), 0.5, GRID), ("BACKGROUND", (0, 0), (-1, 0), HEAD),
@@ -203,15 +208,15 @@ def build_sample_invoice(d, R, logo, path):
                            ("ALIGN", (0, 0), (-1, -1), "CENTER"), ("VALIGN", (0, 0), (-1, -1), "MIDDLE")]))
     S += [t, Spacer(1, 8)]
     rows = [["QTY", "ITEM DESCRIPTION", "SOIL", "SHELF", "INV.", "MIN", "UNIT PR", "AMOUNT", "ADJ."]]
-    repl_by_parent = {r["parent"]: r for r in A["repl"]}
-    for it in A["items"]:
-        rows.append([Q(it["qty"]), P(it["name"]), "", "", Q(it["inv"]) if it.get("inv") is not None else "",
+    repl_by_item = {r["item_idx"]: r for r in A["repl"]}
+    for idx, it in enumerate(A["items"]):
+        rows.append([Q(it["qty"]), P(E(it["name"])), "", "", Q(it["inv"]) if it.get("inv") is not None else "",
                      "", f"{it['rate']:.4f}", f"{C(it['amount']):,.2f}", ""])
-        r = repl_by_parent.get(it["name"])
+        r = repl_by_item.get(idx)
         if r:
-            rows.append([Q(r["qty"]), P(r["name"]), "", "", "", "", f"{r['rate']:.4f}", f"{r['amount']:,.2f}", ""])
+            rows.append([Q(r["qty"]), P(E(r["name"])), "", "", "", "", f"{r['rate']:.4f}", f"{r['amount']:,.2f}", ""])
     for f in A["fees"]:
-        rows.append(["1", P(f["name"]), "", "", "", "", f"{C(f['amount']):.4f}", f"{f['amount']:,.2f}", ""])
+        rows.append(["1", P(E(f["name"])), "", "", "", "", f"{C(f['amount']):.4f}", f"{f['amount']:,.2f}", ""])
     t = Table(rows, colWidths=[x * inch for x in [0.6, 2.55, 0.5, 0.5, 0.6, 0.5, 0.85, 0.85, 0.45]], repeatRows=1)
     t.setStyle(TableStyle([("GRID", (0, 0), (-1, -1), 0.5, GRID), ("BACKGROUND", (0, 0), (-1, 0), HEAD),
                            ("FONT", (0, 0), (-1, 0), "Helvetica-Bold", 7.5), ("FONT", (0, 1), (-1, -1), "Helvetica", FS),
@@ -220,7 +225,7 @@ def build_sample_invoice(d, R, logo, path):
                            ("TOPPADDING", (0, 0), (-1, -1), PAD + 1.8), ("BOTTOMPADDING", (0, 0), (-1, -1), PAD + 1.8)]))
     S.append(t)
     short = {it["name"]: (it.get("compare_name") or it["name"]).lower() for it in A["items"]}
-    pcts = ", ".join(f"{short[r['parent']]} {(r['pct'] * 100).normalize():f}%" for r in A["repl"])
+    pcts = ", ".join(f"{E(short[r['parent']])} {(r['pct'] * 100).normalize():f}%" for r in A["repl"])
     note = (f'"A -" replacement: {pcts} of delivered, rounded up. Covers lost and damaged goods.') if A["repl"] else ""
     tot = [["Subtotal", f"{A['sub']:,.2f}"], [f"SALES TAX ({PCT(A['tax_rate'] * 100, 2)})", f"{A['tax']:,.2f}"],
            ["Weekly Total", f"{A['total']:,.2f}"]]
@@ -243,12 +248,12 @@ def build_sample_invoice(d, R, logo, path):
 def source_line(d, R):
     c = d["competitor"]; ven = R["V"]["vendor"]
     when = f", {DATE(c['invoice_date'])}" if c.get("invoice_date") else ""
-    return f"From {ven} invoice #{c.get('invoice_no', '')}{when}, provided by {R['name']}. ADB is not affiliated with {ven}."
+    return E(f"From {ven} invoice #{c.get('invoice_no', '')}{when}, provided by {R['name']}. ADB is not affiliated with {ven}.")
 
 
 def build_breakdown(d, R, logo, path):
     V = R["V"]; ven = V["vendor"]
-    doc = make_doc(path, f"{ven.upper()} INVOICE BREAKDOWN", f"{R['name']}  ·  {R['quote_no']}", logo, R)
+    doc = make_doc(path, f"{ven.upper()} INVOICE BREAKDOWN", R["quote_no"], logo, R)
     W = doc.width; S = []
     S.append(cards([("Invoice total", M(V["total"]), NAVY),
                     ("Service charge", f"{PCT(V['svc_pct'] * 100)}", NAVY),
@@ -258,8 +263,8 @@ def build_breakdown(d, R, logo, path):
     for k, p in V["per"].items():
         if p["rental"] == 0 and p["maint"] == 0 and p["dmg"] == 0:
             continue
-        rows.append([P(p["desc"]), Q(p["qty"]), PP(p["listed_pp"]), PP(p["allin_pp"]),
-                     PCT(calc.pct(p["allin_pp"] - p["listed_pp"], p["listed_pp"]), 0) if p["listed_pp"] else ""])
+        rows.append([P(E(p["desc"])), Q(p["qty"]), PP(p["listed_pp"]), PP(p["allin_pp"]),
+                     PCT(calc.pct(p["allin_pp"] - p["listed_pp"], p["listed_pp"], "1"), 0) if p["listed_pp"] else ""])
     S.append(table(rows, [x * inch for x in [3.2, 0.9, 1.15, 1.15, 1.0]], [("FONT", (3, 1), (3, -1), "Helvetica-Bold", FS)]))
     S.append(Spacer(1, 10))
     tot = [["Invoice", "Amount"], ["Item rental", M(V["rental_total"])]]
@@ -268,14 +273,15 @@ def build_breakdown(d, R, logo, path):
     if V["svc"]:
         tot.append([f"Service charge ({PCT(V['svc_pct'] * 100)})", M(V["svc"])])
     for x in V["fees"]:
-        tot.append([P(x["desc"]), M(x["amount"])])
+        tot.append([P(E(x["desc"])), M(x["amount"])])
     n0 = len(tot)
     tot += [["Subtotal", M(V["sub"])], [f"Tax", M(V["tax"])], ["Invoice total", M(V["total"])]]
     t = table(tot, [2.6 * inch, 1.2 * inch], [("BACKGROUND", (0, n0), (-1, -1), LIGHT), ("FONT", (0, -1), (-1, -1), "Helvetica-Bold", FS)])
     t.hAlign = "RIGHT"
     S.append(t)
     S.append(Spacer(1, 8))
-    S.append(P("All in per piece = price + that item's inventory and damage charges + its share of the service charge, before tax. "
+    S.append(P("All in per piece = price + that item's inventory and damage charges + its share of the service charge"
+               + (" and fees" if V["fee"] else "") + ", before tax. "
                + source_line(d, R), "small"))
     return doc, S
 
@@ -283,7 +289,7 @@ def build_breakdown(d, R, logo, path):
 # ------------------------------------------------------------- C: comparison
 def build_comparison(d, R, logo, path):
     V, S_, A = R["V"], R["S"], R["A"]; ven = V["vendor"]
-    doc = make_doc(path, "SIDE BY SIDE SERVICE COMPARISON", f"{R['name']}  ·  {R['quote_no']}", logo, R)
+    doc = make_doc(path, "SIDE BY SIDE SERVICE COMPARISON", R["quote_no"], logo, R)
     W = doc.width; S = []
     pos = S_["save_wk"] > 0
     S.append(cards([(f"{ven} weekly", M(S_["v"]["total"]), GREY), ("ADB weekly", M(A["total"]), NAVY),
@@ -293,15 +299,15 @@ def build_comparison(d, R, logo, path):
     rows = [["Service item", "Qty", f"{ven} rate", "ADB rate", ven, "ADB", "Difference"]]
     for r in S_["rows"]:
         q = Q(r["qty"]) if r["qty"] == r["adb_qty"] else f"{Q(r['qty'])} / {Q(r['adb_qty'])}"
-        rows.append([P(r["name"]), q, R2(r["v_rate"]) if r["v_rate"] is not None else "—", R2(r["a_rate"]),
+        rows.append([P(E(r["name"])), q, R2(r["v_rate"]) if r["v_rate"] is not None else "—", R2(r["a_rate"]),
                      M(r["v_amt"]) if not r.get("adb_only") else "—", M(r["a_amt"]), M(r["diff"])])
     n1 = len(rows)
     rows.append([P("Replacement and inventory charges"), "", "", "", M(S_["v"]["repl"]), M(S_["a"]["repl"]),
                  M(S_["v"]["repl"] - S_["a"]["repl"])])
-    svc_lbl = f"Service charge ({ven} {PCT(V['svc_pct'] * 100)})" if V["svc"] else "Service charge"
+    svc_lbl = f"Service charge ({E(ven)} {PCT(V['svc_pct'] * 100)})" if V["svc"] else "Service charge"
     rows.append([P(svc_lbl), "", "", "", M(S_["v"]["svc"]), M(S_["a"]["fees"]), M(S_["v"]["svc"] - S_["a"]["fees"])])
     if V["fee"]:
-        rows.append([P(f"Other {ven} fees"), "", "", "", M(S_["v"]["fee"]), M(0), M(S_["v"]["fee"])])
+        rows.append([P(f"Other {E(ven)} fees"), "", "", "", M(S_["v"]["fee"]), M(0), M(S_["v"]["fee"])])
     n2 = len(rows)
     rows.append(["Subtotal", "", "", "", M(S_["v"]["sub"]), M(S_["a"]["sub"]), M(S_["v"]["sub"] - S_["a"]["sub"])])
     rows.append(["Sales tax", "", "", "", M(S_["v"]["tax"]), M(S_["a"]["tax"]), M(S_["v"]["tax"] - S_["a"]["tax"])])
@@ -312,10 +318,10 @@ def build_comparison(d, R, logo, path):
     ex += [x for x in tbl_neg(rows, 6) if x[1][1] != len(rows) - 1]
     S.append(table(rows, [x * inch for x in [2.35, 0.75, 0.8, 0.75, 0.95, 0.9, 0.9]], ex))
     if S_["excluded"]:
-        names = ", ".join(p["desc"] for p in S_["excluded"])
+        names = "; ".join(E(p["desc"]) for p in S_["excluded"])
         S.append(Spacer(1, 3))
         S.append(P(f"Not in ADB proposal, left out of both sides: {names} ({M(S_['ex']['total'])}/week with tax). "
-                   f"{M(S_['v']['total'])} + {M(S_['ex']['total'])} = {M(V['total'])} {ven} invoice total.", "small"))
+                   f"{M(S_['v']['total'])} + {M(S_['ex']['total'])} = {M(V['total'])} {E(ven)} invoice total.", "small"))
     S.append(Spacer(1, 10))
     lab = "You save" if pos else "Difference"
     yr1 = [("First year*", M(S_["save_yr1"]), GREEN if pos else RED)] if d.get("first_month_free", True) else []
@@ -356,11 +362,12 @@ def main(argv=None):
     except QuoteError as e:
         print("ERROR:", e); return 2
     os.makedirs(a.out_dir, exist_ok=True)
-    base = os.path.join(a.out_dir, R["quote_no"])
+    safe = lambda s: _re.sub(r'[\\/:*?"<>|]', "-", s)
+    base = os.path.join(a.out_dir, safe(R["quote_no"]))
     out = [f"{base} - Sample Invoice.pdf"]
     build_fit(build_sample_invoice, d, R, a.logo, out[0])
     if "V" in R:
-        out.append(f"{base} - {R['V']['vendor']} Invoice Breakdown.pdf"); build_fit(build_breakdown, d, R, a.logo, out[-1])
+        out.append(f"{base} - {safe(R['V']['vendor'])} Invoice Breakdown.pdf"); build_fit(build_breakdown, d, R, a.logo, out[-1])
         out.append(f"{base} - Comparison.pdf"); build_fit(build_comparison, d, R, a.logo, out[-1])
     A = R["A"]
     print(f"ADB weekly: subtotal {A['sub']}  tax {A['tax']}  total {A['total']}")

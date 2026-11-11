@@ -18,7 +18,7 @@ The quote number is always `ADB Quote <Customer>` exactly as Manny names the cus
 ## 1. Get the inputs (ask in ONE message for what's missing; never invent a number)
 
 From Manny:
-- Customer name and delivery address; service day (e.g. Wednesday); frequency (default Weekly)
+- Customer name and delivery address; service day (e.g. Wednesday). Weekly service only: every total is weekly and projected × 52; the engine refuses any other frequency.
 - Each ADB line: item name, weekly qty, unit price. **Manny sets every price on every quote.** Use exactly what he gives. Never suggest, default or comment on a price.
 - Replacement per item, if any: % of delivered qty and $ per piece (e.g. towels 4% at $1.25, aprons 4% at $2.95, napkins 2% at $1.00). These also change per quote; ask if not given.
 - Service charge (usually $15.95; confirm)
@@ -63,6 +63,9 @@ ADB does not bill damaged goods separately; they're covered by automatic replace
     {"type": "service", "code": "SVCCHG%", "desc": "Service Charge", "amount": 260.64}]},
  "comparison_notes": []}
 ```
+- Quantities must be the same on both sides for every matched item (the comparison uses the vendor's delivered quantities); the engine refuses a mismatch.
+- Only one `service` line per vendor invoice (their percentage service charge). Delivery, energy, fuel and other charges are `fee`.
+- `invoice_no` is required. Dates are YYYY-MM-DD. Unit prices have at most 4 decimals. `tax_rate` is a fraction (0.07). Write numbers as plain decimals.
 - `repl_pct` is a fraction (0.04 = 4%). Replacement pieces = delivered × %, **rounded up** to a whole piece, at `repl_rate` per piece (4.8 aprons → 5).
 - `compare_name` is the plain name used on the comparison; `name` is the sample invoice description.
 - Optional: `inv` on an ADB item (ADB's own par, never the vendor's), `term`, `customer.po`, `first_month_free` (default true), `comparison_notes` (extra one-line facts from their invoice; no adjectives).

@@ -47,6 +47,8 @@ def pct(part, whole, places="0.1"):
 def adb_side(d):
     a = d["adb"]
     tax_rate = N(d.get("tax_rate", "0.07"))
+    if not (0 <= tax_rate < D("0.2")):
+        raise QuoteError(f"tax_rate must be a fraction like 0.07, got {tax_rate}.")
     items, repl = [], []
     keys = set()
     for it in a["items"]:
@@ -55,6 +57,8 @@ def adb_side(d):
                 raise QuoteError(f"ADB item key '{it['key']}' is used twice.")
             keys.add(it["key"])
         q, r = N(it["qty"]), N(it["rate"])
+        if -r.normalize().as_tuple().exponent > 4:
+            raise QuoteError(f"ADB rate for '{it['name']}' has more than 4 decimals ({it['rate']}); the invoice prints 4.")
         if q < 0 or r < 0:
             raise QuoteError(f"ADB item '{it['name']}' has a negative qty or rate.")
         row = {**it, "qty": q, "rate": r, "amount": C(q * r)}
@@ -68,7 +72,7 @@ def adb_side(d):
             raw = q * p
             pcs = raw.to_integral_value(rounding=ROUND_CEILING)
             rr = N(it["repl_rate"])
-            repl.append({"name": f"A - {it['name']} ({(p * 100).normalize():f}%)", "parent": it["name"],
+            repl.append({"item_idx": len(items) - 1, "name": f"A - {it['name']} ({(p * 100).normalize():f}%)", "parent": it["name"],
                          "key": it.get("key"), "raw": raw, "qty": pcs, "rate": rr, "pct": p,
                          "amount": C(pcs * rr)})
     fees = [{**f, "amount": C(f["amount"])} for f in a.get("fees", [])]
@@ -118,6 +122,11 @@ def competitor_side(d):
             if p not in rentals:
                 raise QuoteError(f"Competitor {row['type']} line '{row['desc']}' must have 'parent' set to a rental key "
                                  f"(one of {sorted(rentals)}).")
+    if sum(1 for x in lines if x["type"] == "service") > 1:
+        raise QuoteError("More than one 'service' line. Keep the vendor's percentage service charge as 'service' and enter "
+                         "other charges (delivery, energy, fuel...) as type 'fee'.")
+    if not c.get("invoice_no"):
+        raise QuoteError("Enter the vendor's invoice number ('invoice_no') exactly as printed.")
     sub = sum((x["amount"] for x in lines), D(0))
     if "subtotal" not in c or C(c["subtotal"]) != sub:
         raise QuoteError(f"Competitor lines add to ${sub} but the invoice subtotal is ${c.get('subtotal')}. "
@@ -177,7 +186,7 @@ def compare(d, A, V):
                              "or mark it \"adb_offers\": false if ADB does not provide it.")
         a = akeys[k]
         if a["qty"] != p["qty"]:
-            warnings.append(f"Quantity differs on '{a['name']}': {V['vendor']} delivered {p['qty']}, ADB quotes {a['qty']}. "
+            raise QuoteError(f"Quantity differs on '{a['name']}': {V['vendor']} delivered {p['qty']}, ADB quotes {a['qty']}. "
                             "The comparison should use the same delivered quantities.")
         rows.append({"name": a.get("compare_name") or a["name"], "qty": p["qty"], "adb_qty": a["qty"],
                      "v_rate": p["listed_pp"], "a_rate": a["rate"], "v_amt": p["rental"], "a_amt": a["amount"],
@@ -190,6 +199,8 @@ def compare(d, A, V):
                          "diff": -it["amount"], "key": it.get("key"), "adb_only": True})
             warnings.append(f"ADB item '{it['name']}' has no {V['vendor']} line; it is shown with a dash on their side.")
 
+    if not rows or all(r.get("adb_only") for r in rows):
+        raise QuoteError("No vendor item is matched to an ADB item, so there is nothing to compare.")
     # Remove items ADB does not offer: their own line, linked maint/damaged, their share of fees and service, their tax.
     excl = [p for p in V["per"].values() if not p["adb_offers"]]
     ex_direct = sum((p["rental"] + p["maint"] + p["dmg"] for p in excl), D(0))
@@ -263,10 +274,19 @@ def compute(d):
         if k not in d:
             raise QuoteError(f"Missing '{k}' in the input.")
     name = d["customer"]["name"].strip()
-    date = dt.date.fromisoformat(d.get("date") or dt.date.today().isoformat())
+    if str(d.get("frequency", "Weekly")).strip().lower() != "weekly":
+        raise QuoteError("Only weekly service is supported: every total is labelled weekly and projected x52.")
+    def _date(s, what):
+        try:
+            return dt.date.fromisoformat(s)
+        except (TypeError, ValueError):
+            raise QuoteError(f"{what} '{s}' must be YYYY-MM-DD.")
+    date = _date(d.get("date") or dt.date.today().isoformat(), "date")
     valid = date + dt.timedelta(days=int(d.get("valid_days", 30)))
     R = {"quote_no": f"ADB Quote {name}", "name": name, "date": date, "valid": valid,
          "A": adb_side(d), "warnings": []}
+    if valid < dt.date.today():
+        R["warnings"].append(f"This quote's valid-through date ({valid}) has already passed. Update 'date' before sending.")
     if d.get("competitor"):
         R["V"] = competitor_side(d)
         R["S"] = compare(d, R["A"], R["V"])
@@ -276,12 +296,12 @@ def compute(d):
                 R["warnings"].append(f"{R['V']['vendor']} line '{ln['desc']}': {ln['rate_note']} (rounded rate on their invoice; invoice amount used).")
         inv_date = d["competitor"].get("invoice_date")
         if inv_date:
-            age = (date - dt.date.fromisoformat(inv_date)).days
+            age = (date - _date(inv_date, "invoice_date")).days
             if age > 60:
                 R["warnings"].append(f"The {R['V']['vendor']} invoice is {age} days older than this quote. Ask for their latest "
                                      "invoice; rates may have changed.")
     R["internal"] = []
     for r in R["A"]["repl"]:
         rounded = f"{r['raw'].normalize():f} rounded up to " if r["raw"] != r["qty"] else ""
-        R["internal"].append(f"REPLACEMENT: {r['parent']}: {rounded}{r['qty']} pieces x ${r['rate']} = ${r['amount']}")
+        R["internal"].append(f"REPLACEMENT: {r['parent']}: {rounded}{r['qty']} pieces x ${C(r['rate'])} = ${r['amount']}")
     return R

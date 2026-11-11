@@ -3,7 +3,7 @@ name: "adb-maintenance-log"
 description: "Turn a mechanic's rough repair notes or texts into clean, structured maintenance log entries for ADB's laundry equipment and trucks. Use when Manny says 'log this repair', 'maintenance log', or pastes mechanic notes."
 ---
 
-# Maintenance Log Entry (Most Tedious Skill)
+# Maintenance Log Entry
 
 ## 1. Name & Trigger
 - Name: **Maintenance Log Entry**
@@ -26,7 +26,8 @@ description: "Turn a mechanic's rough repair notes or texts into clean, structur
 5. Capture part names and part numbers exactly as written. Never invent a part number or a cost; leave the field blank and flag it.
 6. Compute total cost = parts + labor only when both are given.
 7. Set Status: Completed, Waiting on Parts, or Needs Follow-Up. If the notes suggest a repeat failure ("again", "same issue", "otra vez"), flag it as a repeat issue.
-8. Dates: use the date in the notes; if none, use today's date and flag it.
+8. Dates: write every date as YYYY-MM-DD. Use the date in the notes; if none, use today's date and flag it.
+9. In-house repairs (Manlito, Pa, David, Hassan) have no labor invoice: leave Labor $ blank and set Total $ = Parts $. Dex billing as a vendor is not in-house; use his invoice amount.
 
 ## 4. Output Format
 Return exactly three parts:
@@ -34,6 +35,6 @@ Return exactly three parts:
 **1. Log table** (Markdown):
 | Date | Asset | Type | Mechanic | Vendor | Problem | Work Done | Parts (Part #) | Parts $ | Labor $ | Total $ | Status |
 
-**2. CSV block** with the same columns in the same order, in a code block, ready to paste into Excel or import into MaintenanceTrack.
+**2. CSV block** with the same columns in the same order, in a code block, ready to paste into Excel or import into MaintenanceTrack. One header row. Wrap every text field in double quotes and double any quote inside it (""), so commas in notes don't break columns. Money as plain numbers (125.50, no $ or commas); blank when unknown.
 
 **3. Flags for Manny:** bullets for unknown assets/names, missing costs or part numbers, assumed dates, and repeat failures. If none, write "No flags."

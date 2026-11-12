@@ -1,1 +1,22 @@
 # ADB-Skills
+
+Claude skills for America's Dust Busters, Inc. / Star Linen Service.
+
+| Skill | What it does |
+|---|---|
+| `adb-service-proposal` | Builds the quote set: sample delivery invoice, current vendor invoice breakdown, side by side comparison |
+| `adb-competitor-invoice-breakdown` | Decodes a competitor linen/mat invoice and computes true cost per delivered piece (internal) |
+| `adb-seo-blog-writer` | Researches and writes local SEO blog posts for americasdustbusters.com |
+
+## Layout
+- `skills/<name>/SKILL.md` — one folder per skill, uploaded as-is
+- `shared/company-facts.md` — source of truth for company facts every skill must match
+- `skills/<name>/scripts/` — code bundled with a skill (quote document engine + logo, SEO self-check)
+- `tests/adb-service-proposal/run_tests.py` — regression tests: every quote total must foot, bad input must be refused
+- `scripts/validate_skills.py` — checks frontmatter and fact consistency
+- `scripts/package_skills.sh` — validates, then zips each skill into `dist/` for upload at claude.ai > Settings > Capabilities > Skills
+
+## Changing a skill
+1. Edit `skills/<name>/SKILL.md` (and `shared/company-facts.md` if a fact changed)
+2. `python3 scripts/validate_skills.py` and, if you touched the quote engine, `python3 tests/adb-service-proposal/run_tests.py`
+3. `scripts/package_skills.sh` and re-upload the zip

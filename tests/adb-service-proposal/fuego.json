@@ -1,0 +1,37 @@
+{
+ "customer": {"name": "Fuego by Mana", "address": ["3861 NE 163rd St", "Miami, FL 33160-4102"], "account": "FUEGO"},
+ "date": "2026-08-05", "valid_days": 30, "service_day": "Wednesday", "frequency": "Weekly", "tax_rate": 0.07,
+ "adb": {
+  "items": [
+   {"key": "mat35", "name": "3x5 Mat - Black", "qty": 12, "rate": 6.00, "compare_name": "3x5 black mats"},
+   {"key": "mat310", "name": "3x10 Mat - Black", "qty": 6, "rate": 8.00, "compare_name": "3x10 black mats"},
+   {"key": "bin", "name": "Soiled Laundry Bin", "qty": 2, "rate": 0, "compare_name": "Soiled laundry bins"},
+   {"key": "towel", "name": "Towel - Bar - White", "qty": 1000, "rate": 0.25, "repl_pct": 0.04, "repl_rate": 1.25, "compare_name": "White bar towels"},
+   {"key": "apron", "name": "Apron Bib - Black", "qty": 120, "rate": 0.45, "repl_pct": 0.04, "repl_rate": 2.95, "compare_name": "Black bib aprons"},
+   {"key": "napkin", "name": "Napkin - Bon Appetit Sage Stripe", "qty": 2000, "rate": 0.13, "repl_pct": 0.02, "repl_rate": 1.00, "compare_name": "Sage stripe napkins"},
+   {"key": "mop", "name": "Wet Mop", "qty": 16, "rate": 3.00, "compare_name": "Wet mops"}
+  ],
+  "fees": [{"name": "Service Charge", "amount": 15.95}]
+ },
+ "competitor": {
+  "vendor": "Alsco", "invoice_no": "LMIA988601", "invoice_date": "2025-11-03",
+  "subtotal": 1632.42, "tax": 114.27, "total": 1746.69,
+  "lines": [
+   {"type": "rental", "key": "apron", "code": "3205-BK", "desc": "Bib Apron, Black", "qty": 120, "inv": 264, "amount": 66.00},
+   {"type": "inventory", "parent": "apron", "desc": "Bib Apron, Black - Invty Maint", "qty": 3, "amount": 13.56},
+   {"type": "rental", "key": "towel", "code": "4005-WH", "desc": "Bar Towel, White", "qty": 1000, "inv": 2200, "amount": 345.00},
+   {"type": "inventory", "parent": "towel", "desc": "Bar Towel, White - Invty Maint", "qty": 45, "amount": 72.00},
+   {"type": "damaged", "parent": "towel", "code": "4005-WH", "desc": "Bar Towel, White - Damaged", "qty": 24, "amount": 38.40},
+   {"type": "rental", "key": "napkin", "code": "70011-SA/ST", "desc": "Bon Appetit Napkin, Sage Stripe", "qty": 2000, "inv": 4400, "amount": 410.00},
+   {"type": "inventory", "parent": "napkin", "desc": "Bon Appetit Napkin, Sage Stripe - Invty Maint", "qty": 70, "amount": 164.15},
+   {"type": "rental", "key": "mat35", "code": "2010-BK", "desc": "3X5 Mat, Black", "qty": 12, "inv": 24, "amount": 96.48},
+   {"type": "rental", "key": "mat310", "code": "2015-BK", "desc": "3X10 Mat, Black", "qty": 6, "inv": 12, "amount": 73.32},
+   {"type": "rental", "key": "mop", "code": "29100", "desc": "Wet Mop", "qty": 16, "inv": 32, "amount": 41.28},
+   {"type": "inventory", "parent": "mop", "desc": "Wet Mop - Invty Maint", "qty": 2, "amount": 18.70},
+   {"type": "rental", "key": "airdisp", "code": "87603", "desc": "Air Freshener Dispenser, Mini Passive, White", "qty": 4, "amount": 14.04, "adb_offers": false},
+   {"type": "rental", "key": "airvar", "code": "87602", "desc": "Air Freshener, Mini Passive, Variety", "qty": 4, "inv": 4, "amount": 0.00, "adb_offers": false},
+   {"type": "rental", "key": "bin", "code": "951520", "desc": "Soiled Laundry Bin", "qty": 2, "inv": 2, "amount": 18.85},
+   {"type": "service", "code": "SVCCHG%", "desc": "Service Charge", "amount": 260.64}
+  ]
+ }
+}

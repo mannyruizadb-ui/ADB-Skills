@@ -42,7 +42,7 @@ Restaurants, condominium associations (LCAMs), healthcare, grocery, offices, sch
 Do not target hotels.
 
 ## Documents
-- Every file ADB produces has the logo (`shared/brand/adb-logo-header.png`) in both top corners with the title
+- Every file ADB produces has the official logo (master: `shared/brand/adb-logo.pdf`; header cut: `shared/brand/adb-logo-header.png`) in both top corners with the title
   centered below them.
 - Quote numbers: `ADB Quote <Customer>` (e.g. ADB Quote La Monte Grill).
 

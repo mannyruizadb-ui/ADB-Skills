@@ -11,7 +11,7 @@ The agreement is always based on that customer's quote: same items in the same o
 
 ## Master file
 
-`ADB Blank Service Agreement 60 Months.pdf` is Manny's PDF, with the 60-month term and the cleaned-up logos already on it. If it isn't attached, ask Manny for it. Never use the old .doc (36-month term, wrong layout).
+`ADB Blank Service Agreement 60 Months.pdf` is Manny's PDF, with the 60-month term and the cleaned-up logos already on it. Use the copy bundled with this skill at `assets/ADB Blank Service Agreement 60 Months.pdf` when it is there; otherwise use the one Manny attached, or ask him for it. Never use the old .doc (36-month term, wrong layout). If Manny supplies a new blank with the old scanned logos (grey box around Star Linen), run `scripts/clean_master_logos.py blank.pdf out.pdf` first.
 
 Never rebuild, retype or re-layout the agreement. The script writes text onto Manny's own page, so his layout, logos and terms stay exactly as they are. Never change the terms text.
 
@@ -24,7 +24,7 @@ Never rebuild, retype or re-layout the agreement. The script writes text onto Ma
 
 ## Build
 
-1. Write the script below as `fill_agreement_pdf.py` and the input JSON. Needs pypdf and reportlab.
+1. Use the bundled `scripts/fill_agreement_pdf.py` if present; otherwise write the script below as `fill_agreement_pdf.py`. Write the input JSON. Needs pypdf and reportlab.
 2. Run `python3 fill_agreement_pdf.py "ADB Blank Service Agreement 60 Months.pdf" input.json "ADB Agreement <Customer>.pdf"`. More than 6 items gives ERROR; ask Manny which to combine.
 3. Review before sending, and repeat until it's right:
    - `pdfinfo` shows 1 page.

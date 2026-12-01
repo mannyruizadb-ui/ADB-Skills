@@ -12,6 +12,7 @@ import pdfplumber
 RED, NAVY = (214, 18, 48), (32, 56, 140)
 src, out = sys.argv[1:3]
 H = 792.0
+DOWN = 14.0   # drop the logos so their top sits ~0.65in from the page edge (printer-safe); room beside the title
 
 def clean(im):
     a = np.asarray(im.convert("RGB")).astype(float)
@@ -38,7 +39,7 @@ for i, im in enumerate(pg.images):
     s = min(bw / logo.width, bh / logo.height)
     w, h = logo.width * s, logo.height * s
     x = x0 if i == 0 else x1 - w
-    c.drawImage(ImageReader(logo), x, H - b + (bh - h) / 2, w, h, mask="auto")
+    c.drawImage(ImageReader(logo), x, H - b + (bh - h) / 2 - DOWN, w, h, mask="auto")
 c.save()
 page = PdfReader(src).pages[0]
 page.merge_page(PdfReader(io.BytesIO(buf.getvalue())).pages[0])

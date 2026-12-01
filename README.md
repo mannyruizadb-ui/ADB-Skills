@@ -6,6 +6,7 @@ Claude skills for America's Dust Busters, Inc. / Star Linen Service.
 |---|---|
 | `adb-service-proposal` | Builds the quote set: sample delivery invoice, current vendor invoice breakdown, side by side comparison |
 | `adb-competitor-invoice-breakdown` | Decodes a competitor linen/mat invoice and computes true cost per delivered piece (internal) |
+| `adb-rental-agreement` | Fills Manny's 60-month Rental Service Agreement PDF from a customer's quote (only on his green light) |
 | `adb-seo-blog-writer` | Researches and writes local SEO blog posts for americasdustbusters.com |
 
 ## Layout

@@ -37,7 +37,7 @@ COMPANY = ["America's Dust Busters, Inc.  ·  Star Linen Service",
            "222 NE 68th St, Miami, FL 33138",
            "305-754-0204  ·  mannyruiz.adb@gmail.com"]
 FOOTER = ("America's Dust Busters, The Floor Mat People  ·  Star Linen Service, The Linen People  ·  "
-          "Independently owned since 1988  ·  Manny Ruiz Jr., CFO")
+          "Independently owned since 1988  ·  Manny Ruiz, CFO")
 
 
 # ------------------------------------------------------------------ formatting

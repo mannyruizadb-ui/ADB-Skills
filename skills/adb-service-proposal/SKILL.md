@@ -79,7 +79,7 @@ ADB does not bill damaged goods separately; they're covered by automatic replace
 4. Render each PDF with `pdftoppm -r 70 -png` and look at it. Every document must be exactly one page; the engine shrinks the tables automatically and warns if it still can't fit. If it warns, ask Manny which lines to combine.
 5. Send the PDFs with SendUserFile.
 
-Every document has the ADB logo in both top corners, the title centered below them, ADB's contact lines, the customer and quote number under the title, and a one-line footer with both companies and Manny Ruiz Jr., CFO. That's built in; don't change it.
+Every document has the ADB logo in both top corners, the title centered below them, ADB's contact lines, the customer and quote number under the title, and a one-line footer with both companies and Manny Ruiz, CFO. That's built in; don't change it.
 
 ## 5. What the engine guarantees (don't re-check by hand; do read its output)
 

@@ -13,7 +13,7 @@ Last reviewed: Dec 4, 2026.
 - Size claim, at most once per post, in the intro or CTA (owner, Dec 4 2026): "the largest independently owned floor mat and linen company in South Florida." Use this exact wording on every post. The owner backs it with mat purchase volume plus linen together (never name where products come from).
   - Never "family owned."
 - Website: americasdustbusters.com
-- Byline: "Manny A. Ruiz Jr., CFO of America's Dust Busters" (owner, Dec 5 2026). Use exactly this.
+- Byline: "Manny A. Ruiz, CFO of America's Dust Busters" (owner, Dec 5 2026). Use exactly this; no "Jr."
 
 ## Contact (for posts)
 - Address: 222 NE 68th St, Miami, FL 33138

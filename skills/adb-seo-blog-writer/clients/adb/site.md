@@ -13,7 +13,11 @@ Site: https://www.americasdustbusters.com (WordPress)
 - Link earlier blog posts on related topics (get them from the published posts list in topics.md).
 
 ## Publishing
-Draft only. The owner publishes in WordPress himself unless he says otherwise. [FILL later if automatic publishing is set up.]
+Queue to WordPress as drafts; the owner schedules (owner, Dec 5 2026).
+- Posts are written Sunday for Mon, Wed, Fri. Post times: 9:00 AM Eastern, as -05:00 (EST) or -04:00 (EDT).
+- After the checker passes, build the package with scripts/make_wp_package.py and upload the .json to Google Drive (info@adbheadquarters.com) folder "ADB Blog Queue/1 To Upload" (id 1KnU-0x4l3uSXfl7_dK9PmZ6g-59iO7v2) with create_file, contentMimeType application/json, disableConversionToGoogleType true.
+- The Mac mini uploader turns each package into a WordPress DRAFT with the post date set (user adb-blog-bot, Contributor). It refuses packages with placeholders or a failed checker. Its log is "ADB Blog Queue/Uploader log.txt".
+- The owner reviews in WordPress and clicks Schedule. Never set a post live or scheduled yourself.
 
 ## Known site issues (mention once, only if asked what else would help rankings)
 Nov 2026 audit, re verified Nov 11, 2026:

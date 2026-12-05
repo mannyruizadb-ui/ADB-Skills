@@ -15,6 +15,7 @@ Claude skills for America's Dust Busters, Inc. / Star Linen Service.
 - `skills/<name>/scripts/` — code bundled with a skill (quote document engine + logo, SEO self-check)
 - `tests/adb-service-proposal/run_tests.py` — regression tests: every quote total must foot, bad input must be refused
 - `scripts/validate_skills.py` — checks frontmatter and fact consistency
+- `tools/adb-blog-uploader/` — Mac mini uploader: turns queued blog packages into WordPress drafts (never publishes); see its README
 - `scripts/package_skills.sh` — validates, then zips each skill into `dist/` for upload at claude.ai > Settings > Capabilities > Skills
 
 ## Changing a skill

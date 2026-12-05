@@ -1,0 +1,9 @@
+{
+  "client": "[FILL: business name]",
+  "ban_dashes": false,
+  "hyphenated_proper_nouns_ok": [],
+  "phone_numbers_ok": [],
+  "extra_banned": {},
+  "review": {},
+  "must_appear_near": []
+}

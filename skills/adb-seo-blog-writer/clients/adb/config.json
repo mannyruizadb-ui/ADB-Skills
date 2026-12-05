@@ -1,0 +1,47 @@
+{
+  "client": "ADB (America's Dust Busters / Star Linen Service)",
+  "ban_dashes": true,
+  "hyphenated_proper_nouns_ok": [
+    "Miami-Dade"
+  ],
+  "phone_numbers_ok": [
+    "305-754-0204",
+    "305-754-1303"
+  ],
+  "extra_banned": {
+    "family owned": "\\bfamily\\W{0,3}owned\\b",
+    "TRSA": "\\bTRSA\\b",
+    "HLAC": "\\bHLAC\\b",
+    "Hygienically Clean": "\\bhygienically\\W{0,3}clean\\b",
+    "no loss charges": "\\bno\\W{1,3}(?:loss|replacement)\\W{1,3}charges?\\b",
+    "M+A / supplier name": "\\b(?:M\\s*\\+\\s*A|mamatting|American Dawn)\\b",
+    "long term": "\\blong\\W{0,3}term\\b",
+    "nothing to sign": "\\bnothing to sign\\b",
+    "wrong email in a post (use info@americasdustbusters.com)": "\\b(?:mannyruiz\\.adb@gmail\\.com|amerdust@comcast\\.net|info@adbheadquarters\\.com)\\b"
+  },
+  "review": {
+    "hotel (do not TARGET hotels; a passing contrast may be fine)": "\\bhotels?\\b",
+    "signing bonus (needs owner OK and 'up to')": "\\bsigning bonus\\b",
+    "largest (allowed once per post; owner can back it up)": "\\blargest\\b"
+  },
+  "must_appear_near": [
+    {
+      "trigger": "\\bfirst month\\b",
+      "needs": "\\bservice agreement\\b|\\b60\\W{0,3}month\\b",
+      "window_chars": 250,
+      "message": "free first month without 'on a service agreement' next to it"
+    }
+  ],
+  "leak_words": [
+    "americasdustbusters",
+    "Dust Busters",
+    "Star Linen",
+    "305-754",
+    "NE 68th",
+    "mannyruiz",
+    "amerdust",
+    "adbheadquarters",
+    "Floor Mat People",
+    "Linen People"
+  ]
+}

@@ -13,8 +13,9 @@ needs. When a fact changes, change it here first, then update every skill that u
 - Serving South Florida since 1988
 - Address: 222 NE 68th St, Miami, FL 33138
 - Phone: 305-754-0204
-- Email: mannyruiz.adb@gmail.com (decided Nov 11, 2026; used for everything)
-- CFO (prepared-by on quotes, blog byline): Manny Ruiz Jr.
+- Email: mannyruiz.adb@gmail.com (decided Nov 11, 2026) for quotes and agreements. Blog posts use info@americasdustbusters.com (decided Dec 5, 2026: matches the website domain).
+- CFO (prepared-by on quotes): Manny Ruiz Jr. Blog byline: "Manny Ruiz, CFO of America's Dust Busters" (Dec 4, 2026; no "Jr.").
+- Size claim (Dec 4, 2026): "the largest independently owned floor mat and linen company in South Florida" (backed by mat purchase volume).
 - Website: americasdustbusters.com
 
 ## Operations
@@ -22,12 +23,12 @@ needs. When a fact changes, change it here first, then update every skill that u
 - Service area: Miami-Dade, Broward, Palm Beach
 
 ## Products
-Floor mats (3x5, 4x6, 3x10, scraper, custom logo), napkins, tablecloths, kitchen towels, bar mops,
+Floor mats (2x3, 3x5, 4x6, 3x10, 5x7, scraper, custom logo), napkins, tablecloths, kitchen towels, bar mops,
 aprons, chef coats, dust mops, wet mops, microfiber mops.
 
 ## Commercial terms
-- First month of service free for new accounts (quotes show it separately as "a $X value" = one month of ADB's price)
-- Per-unit pricing; mats from $4.50 per mat per week (decided Nov 11, 2026)
+- First month of service free for new accounts **on a service agreement (the 60-month agreement only, never month to month)** (quotes show it separately as "a $X value" = one month of ADB's price). Public wording: "New accounts on a service agreement get their first month of service free." Never pair it with "no long contract" or "nothing to sign", and never use the words "long term" (Dec 4, 2026).
+- Per-unit pricing; mats start at $4 a week (Dec 4, 2026; never name a size with that price)
 - Service charge: $15.95/week standard
 - Replacement billed on pieces DELIVERED, not on inventory assigned, rounded up to whole pieces. Lost and
   damaged goods are covered by replacement; no separate damage charge. % and $/piece are set by Manny per

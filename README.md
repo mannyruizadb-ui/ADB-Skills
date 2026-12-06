@@ -8,6 +8,8 @@ Claude skills for America's Dust Busters, Inc. / Star Linen Service.
 | `adb-competitor-invoice-breakdown` | Decodes a competitor linen/mat invoice and computes true cost per delivered piece (internal) |
 | `adb-rental-agreement` | Fills Manny's 60-month Rental Service Agreement PDF from a customer's quote (only on his green light) |
 | `adb-seo-blog-writer` | Weekly topic research, story interview and local SEO blog posts for americasdustbusters.com. Engine plus `clients/adb` knowledge base; `scripts/package.py` builds a sellable copy with no ADB data |
+| `inbox-report` | ADB Systems product (base tier). Runs ~6 AM, noon, 6 PM: sorts the inbox, files vendor invoices and AI/software receipts to Drive, logs AI spend, adds meetings and due dates to Google Calendar, pushes a phone report. ADB is client #1 |
+| `ap-inbox-autopilot` | ADB Systems product (add-on for clients with QuickBooks Online). Filed invoices → approval sheet → approved bills posted to QBO; past-due alerts at 15 and 30 days. Never pays or moves money |
 
 ## Layout
 - `skills/<name>/SKILL.md` — one folder per skill, uploaded as-is

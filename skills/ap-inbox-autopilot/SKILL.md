@@ -18,7 +18,7 @@ Accounts payable only, sold as an add-on to inbox-report for clients with an acc
 - Accounting: QuickBooks Online (not Desktop — one set of books). Status: NOT YET CONNECTED. Use the Intuit QuickBooks connector built for transactions and bills, never one that offers loans or payroll; confirm with Manny what it can access before the first run.
 - Invoice source: Drive "ADB Invoices" id 1pk0vJduQEpe7Kp6iJtbv1fDk-HrtZ2Ty (YYYY / "MM - Month" / Vendor / file, filed by inbox-report) and Gmail label "Filed" in info@adbheadquarters.com.
 - Approver: Sammy Ruiz (samararuiz95@gmail.com); Manny can also approve.
-- Bill Approval sheet: "ADB Bill Approval" spreadsheetId 1GFkqgu_Lf9aIAamY-r18_3LlUJgnoNos1q5UYPvukMI (in ADB Invoices), tab Bills, columns A Added on · B Vendor · C Invoice # · D Invoice date · E Amount · F Due date · G Category · H Invoice PDF · I Status (Pending / Approved / Flagged / Posted / Duplicate - check) · J Note (if flagged) · K Checked by · L QuickBooks bill ID. Shared (editor) with samararuiz95@gmail.com and mannyruiz.adb@gmail.com only.
+- Bill Approval sheet: "ADB Bill Approval" spreadsheetId 1GFkqgu_Lf9aIAamY-r18_3LlUJgnoNos1q5UYPvukMI (in ADB Invoices), tab Bills, columns A Added on · B Vendor · C Invoice # · D Invoice date · E Amount · F Due date · G Category · H Invoice PDF · I Status (Pending / Approved / Flagged / Already paid / Posted / Duplicate - check) · J Note (if flagged) · K Checked by · L QuickBooks bill ID. Shared (editor) with samararuiz95@gmail.com and mannyruiz.adb@gmail.com only.
 - Alerts: push notification to Manny's phone.
 - Category rule: follow how that vendor was posted before in QBO.
 
@@ -37,7 +37,7 @@ Every invoice is approved by a person before it is posted, for every client, alw
 
 ## Run steps
 1. **New invoices**: find invoices filed since the last run (Drive month/vendor folders, Gmail label "Filed"). For each one not already on the sheet, add a row in the client's sheet column order (ADB: A Added on · B Vendor · C Invoice # · D Invoice date · E Amount · F Due date (printed date, else invoice date + vendor terms, e.g. Net 30) · G Proposed category · H =HYPERLINK("<Drive viewUrl>","PDF") · I Status "Pending" · J, K, L blank).
-2. **Post approved bills**: for each row the approver set to "Approved" and not yet posted: check QBO for a duplicate (same vendor + invoice #); if none, create the bill under that vendor with the amount, dates, category and the PDF attached; write the QBO bill id back and set "Posted". Duplicate found → set "Duplicate - check". Never post Pending or Flagged rows.
+2. **Post approved bills**: for each row the approver set to "Approved" and not yet posted: check QBO for a duplicate (same vendor + invoice #); if none, create the bill under that vendor with the amount, dates, category and the PDF attached; write the QBO bill id back and set "Posted". Duplicate found → set "Duplicate - check". Never post Pending, Flagged or Already paid rows.
 3. **Past-due alerts**: for posted bills still open in QBO 15 and 30 days after their due date, push one alert each ("<Vendor> #<inv> $<amt> — 15 days past due") and include them in the summary.
 4. **Summary** (push notification AND final reply, short):
 ```

@@ -48,7 +48,8 @@ Under 140 words, plain English. The ask is always the same: is there a bid, and 
 >
 > Thank you,
 > Manny Ruiz
-> CFO, America's Dust Busters, Inc.
+> CFO
+> America's Dust Busters
 > 305-218-6111
 
 ## Never in an email

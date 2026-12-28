@@ -12,7 +12,7 @@ needs. When a fact changes, change it here first, then update every skill that u
 - Ownership: independently owned. Never "family owned."
 - Serving South Florida since 1988
 - Address: 222 NE 68th St, Miami, FL 33138
-- Phone: 305-754-0204
+- Phone: 305-754-0204 (office). Manny's direct line, for emails he signs: 305-218-6111
 - Email: mannyruiz.adb@gmail.com (decided Nov 11, 2026) for quotes and agreements. Blog posts use info@americasdustbusters.com (decided Dec 5, 2026: matches the website domain).
 - CFO (prepared-by on quotes): Manny Ruiz (Dec 5, 2026: no "Jr." anywhere). Blog byline: "Manny A. Ruiz, CFO of America's Dust Busters" (Dec 5, 2026; no "Jr.").
 - Size claim (Dec 4, 2026): "the largest independently owned floor mat and linen company in South Florida" (backed by mat purchase volume).

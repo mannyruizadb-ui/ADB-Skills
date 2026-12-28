@@ -20,7 +20,7 @@ Reference tables, read only: **Gov Procurement Contacts** `tblsR1COtwQ8GinJk` (1
 ## Steps
 1. Ask which county if not given. Default order: Miami-Dade, Broward, Palm Beach. One county at a time.
 2. Read Institutions, Gov Procurement Contacts and Hospitals first. Skip any buyer already in Institutions. Seed from the two reference tables before searching the web.
-3. Find what is missing, by type: county departments; cities and towns; school districts; colleges and universities; large private schools; hospital systems; airports and seaports; transit; housing authorities; courts, jails, state offices; convention centers, stadiums, museums; federal buildings and VAs.
+3. Find what is missing, by type: county government (Miami-Dade County = ONE row, all departments share one contract); cities and towns; school districts; colleges and universities; large private schools; hospital systems; airports and seaports; transit; housing authorities; courts, jails, state offices; convention centers, stadiums, museums; federal buildings and VAs.
 4. For each, open the official site and record the published procurement email and phone, the bid portal, and the page the email came from (Email Source).
 5. Write the row: Status "To Research" (or "Current Customer"), Open Bid "Not checked".
 

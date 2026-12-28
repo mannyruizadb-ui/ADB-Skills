@@ -20,7 +20,9 @@ Reference tables, read only: **Gov Procurement Contacts** `tblsR1COtwQ8GinJk` (1
 ## Mode A: research rows (Status "To Research")
 1. **Open bids first.** Check the agency's own portal (OpenGov, BidNet, DemandStar, Bonfire, IonWave, its site) for: floor mat, mat rental, mop, dust control, linen, laundry, uniform rental, shop towels, anti-fatigue, janitorial supplies. Record number, title, due date, named contact, link. Set Open Bid and Bid Checked On.
 2. **Current contract.** Search "<agency> Cintas", "<agency> UniFirst", "<agency> Vestis", "<agency> floor mat contract", board agendas and contract lists. Record vendor, number, end date, and whether it is a piggyback on a cooperative (OMNIA, Sourcewell). A renewal option is not an end date: say which one you found.
-3. **Buyer.** A named person in purchasing with a published email.
+3. **Head of purchasing.** The director, manager or chief procurement officer, with a published email. If none is published, the purchasing office address is enough.
+
+Missing contract or bid information never holds up the first email: asking for it is the point of that email. Set Status "Researched" as soon as there is a published purchasing address.
 4. Not online and the agency is public? Tick Records Request Needed. Do not send the request.
 5. Set Priority: 1 = open bid ADB can win; 2 = contract ends within 12 months; 3 = good target; 4 = small. Set Status "Researched", or "Hold - Open Bid".
 

@@ -27,12 +27,14 @@ Draft only when all of these are true. Otherwise skip and say why.
 **Follow-ups** are different: Status must be "Sent", no reply in either inbox, and Open Bid rechecked that day. Rules 1 and 2 do not apply.
 
 ## Open bid rule (cone of silence)
-If Open Bid is "Yes": no intro email. Write only to the contact named in the bid, only through the channel the bid allows, only about what the solicitation permits. Never department heads, end users or elected officials. Miami-Dade County bans oral communication about an advertised bid; written communication is allowed if copied to the Clerk of the Board. Cities may have their own stricter version, so read the solicitation. If Open Bid is "Not checked", check it first; if the portal cannot be read, the intro may go only to the procurement office or buyer, and tell Manny it was not checked. If unsure, set "Hold - Open Bid" and tell Manny.
+The first email asks whether a mat and mop bid is open and how to bid, so **an unchecked portal does not hold a draft** (Manny, Dec 28 2026). It goes in writing to purchasing only.
+
+If Open Bid is "Yes": no intro email. Write only to the contact named in the bid, only through the channel the bid allows, only about what the solicitation permits. Never department heads, end users or elected officials. Miami-Dade County bans oral communication about an advertised bid; written communication is allowed if copied to the Clerk of the Board. Cities may have their own stricter version, so read the solicitation. If a known open bid's rules are unclear, set "Hold - Open Bid" and tell Manny.
 
 ## The email
-Drafts go in **mannyruiz.adb@gmail.com** (Gmail connector whose viewUrl has authuser=mannyruiz.adb@gmail.com). One email per institution: To the named buyer, CC the procurement office; or To the office alone. Never more than two people, and purchasing people only.
+Drafts go in **mannyruiz.adb@gmail.com** (Gmail connector whose viewUrl has authuser=mannyruiz.adb@gmail.com). One email per institution, to the general purchasing office address AND the head of purchasing (director, manager or CPO) when their address is published. Office alone if not. Never more than two addresses, purchasing only.
 
-Under 120 words, plain English, one ask. Shape:
+Under 120 words, plain English. The ask is always the same: is there a bid, and what do we do to bid on it. Private schools and companies that don't run bids: ask who handles it and for a short visit instead. Shape:
 
 > Subject: Floor mat and mop service for <Institution>
 >
@@ -40,9 +42,9 @@ Under 120 words, plain English, one ask. Shape:
 >
 > My name's Manny Ruiz, I'm the CFO of America's Dust Busters. We're the largest independently owned floor mat and linen company in South Florida. We've been serving the area since 1988, with our own plant and trucks in Miami.
 >
-> <One true sentence about them: how they buy, or a contract we can cite.>
+> Does <Institution> have a bid open right now, or coming up, for floor mat and mop service? If so, what do we need to do to bid on it?
 >
-> I'd like the chance to compete for your floor mat and mop service. Could you tell me who handles it, when the current contract is up, and how we get on your bid list?
+> If not, could you tell me when the current contract is up and how we get notified when it goes out? We'd like to earn your business.
 >
 > Thank you,
 > Manny Ruiz

@@ -44,7 +44,7 @@ Under 120 words, plain English. The ask is always the same: is there a bid, and 
 >
 > Does <Institution> have a bid open right now, or coming up, for floor mat and mop service? If so, what do we need to do to bid on it?
 >
-> If not, could you tell me when the current contract is up and how we get notified when it goes out? We'd like to earn your business.
+> If there's no bid, how are you purchasing your floor mats and mops right now? If it's under a contract, when does it end, and how do we get notified when it goes out? We'd like to earn your business.
 >
 > Thank you,
 > Manny Ruiz

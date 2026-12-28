@@ -24,7 +24,7 @@ needs. When a fact changes, change it here first, then update every skill that u
 
 ## Products
 Floor mats (2x3, 3x5, 4x6, 3x10, 5x7, scraper, custom logo), napkins, tablecloths, kitchen towels, bar mops,
-aprons, chef coats, dust mops, wet mops, microfiber mops.
+aprons, chef coats, dust mops, wet mops, microfiber mops, shop towels (mechanic towels).
 
 ## Commercial terms
 - First month of service free for new accounts **on a service agreement (the 60-month agreement only, never month to month)** (quotes show it separately as "a $X value" = one month of ADB's price). Public wording: "New accounts on a service agreement get their first month of service free." Never pair it with "no long contract" or "nothing to sign", and never use the words "long term" (Dec 4, 2026).

@@ -34,17 +34,17 @@ If Open Bid is "Yes": no intro email. Write only to the contact named in the bid
 ## The email
 Drafts go in **mannyruiz.adb@gmail.com** (Gmail connector whose viewUrl has authuser=mannyruiz.adb@gmail.com). One email per institution, to the general purchasing office address AND the head of purchasing (director, manager or CPO) when their address is published. Office alone if not. Never more than two addresses, purchasing only.
 
-Under 120 words, plain English. The ask is always the same: is there a bid, and what do we do to bid on it. Private schools and companies that don't run bids: ask who handles it and for a short visit instead. Shape:
+Under 140 words, plain English. The ask is always the same: is there a bid, and what do we do to bid on it. Private schools and companies that don't run bids: ask who handles it and for a short visit instead. Shape:
 
 > Subject: Floor mat and mop service for <Institution>
 >
 > Good morning <Name or "Procurement Team">,
 >
-> My name's Manny Ruiz, I'm the CFO of America's Dust Busters. We're the largest independently owned floor mat and linen company in South Florida. We've been serving the area since 1988, with our own plant and trucks in Miami.
+> My name's Manny Ruiz, I'm the CFO of America's Dust Busters. We're the largest independently owned floor mat and linen company in South Florida. We've been serving the area since 1988, with our own plant and trucks in Miami. We rent and service floor mats, dust mops, wet mops, microfiber mops, shop towels for mechanics, and linen.
 >
-> Does <Institution> have a bid open right now, or coming up, for floor mat and mop service? If so, what do we need to do to bid on it?
+> Does <Institution> have a bid open right now, or coming up, for any of those? If so, what do we need to do to bid on it?
 >
-> If there's no bid, how are you purchasing your floor mats and mops right now? If it's under a contract, when does it end, and how do we get notified when it goes out? We'd like to earn your business.
+> If there's no bid, how are you purchasing them right now? If it's under a contract, when does it end, and how do we get notified when it goes out? We'd like to earn your business.
 >
 > Thank you,
 > Manny Ruiz
